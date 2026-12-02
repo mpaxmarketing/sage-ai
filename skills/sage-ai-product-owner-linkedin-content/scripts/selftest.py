@@ -53,7 +53,7 @@ def clean_doc():
 def run(doc_or_text, extra=None):
     text = doc_or_text if isinstance(doc_or_text, str) else json.dumps(doc_or_text, ensure_ascii=False, indent=2)
     ns = argparse.Namespace(sentence_limit=10, template_id=[], allow_tell=[], forbid=["interviewer"],
-                            warn_chars=65000, max_chars=0)
+                            max_items=60, max_bytes=240000)
     for k, val in (extra or {}).items():
         setattr(ns, k, val)
     rep = v.validate(text.encode("utf-8"), text, ns)
@@ -159,6 +159,19 @@ def _(d): d["content_type"] = "Tweet"; return d
 def _(d): d["account_id"] = "6"; return d
 @case("url over 255 characters", "255 characters")
 def _(d): d["items"][0]["media_url"] = "https://x.example/" + "a" * 260; return d
+@case("@import in a card", "contains @import")
+def _(d): d["items"][0]["media_source_code"] = CARD.replace("<style>", "<style>\n@import url('https://fonts.googleapis.com/css2?family=Inter');"); return d
+@case("@import in a card, upper case", "contains @import")
+def _(d): d["items"][0]["media_source_code"] = CARD.replace("<style>", "<style>\n@IMPORT url(x);"); return d
+@case("@import in a body", "contains @import")
+def _(d): return set_body(d, "Write @import to load fonts.")
+@case("more than 60 items", "60 item limit")
+def _(d):
+    d["items"] = [clean_item(n) for n in range(1, 62)]
+    d["item_count"] = 61
+    return d
+@case("file over 240,000 bytes", "240000 byte limit")
+def _(d): d["items"][0]["media_source_code"] = CARD.replace("</style>", "</style><!-- " + "x" * 241000 + " -->"); return d
 
 
 def main():
@@ -189,10 +202,17 @@ def main():
     rep = run(text)
     check("fails: trailing comma", any("not valid JSON" in m for _, m in rep.fails))
     rep = v.validate(b"\xef\xbb\xbf" + json.dumps(clean_doc()).encode(), json.dumps(clean_doc()), argparse.Namespace(
-        sentence_limit=10, template_id=[], allow_tell=[], forbid=["interviewer"], warn_chars=65000, max_chars=0))
+        sentence_limit=10, template_id=[], allow_tell=[], forbid=["interviewer"], max_items=60, max_bytes=240000))
     check("fails: byte order mark", any("byte order mark" in m for _, m in rep.fails))
 
     # Options that must loosen a check.
+    d = clean_doc()
+    d["items"][0]["media_source_code"] = CARD.replace("<style>", "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Inter\">\n<style>")
+    check("a card with a font link tag passes", not run(d).fails)
+    d = clean_doc()
+    d["items"] = [clean_item(n) for n in range(1, 61)]
+    d["item_count"] = 60
+    check("60 items pass", not run(d).fails)
     d = set_body(clean_doc(), "One two three four five six seven eight nine ten.")
     check("sentence limit can be raised", not run(d, {"sentence_limit": 12}).fails)
     d = set_body(clean_doc(), "This was a pivotal week for us.")

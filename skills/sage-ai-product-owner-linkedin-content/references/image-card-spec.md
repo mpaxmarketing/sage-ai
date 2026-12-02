@@ -34,7 +34,7 @@ Where the Product Owner has no brand development document, choose restrained val
 - The headline from the image text, at roughly 96 to 112px in the heading font, with letter spacing of about minus 0.02em. Use the accent color to emphasize a word or two.
 - The subtext from the image text, at roughly 38 to 44px in the body font and muted text color. For a list post, use the points instead, at a size that fits.
 - A watermark with the watermark text, in spaced uppercase, about 20px, centered above the bottom bar.
-- A font import at the top of the style tag. The default is a Google Fonts import, so the card must be opened over HTTP and not as a local file. A Product Owner who prefers system fonts sets a system font stack in the profile, and the card then renders anywhere.
+- A font link tag in the head, before the style tag, with an https address. The default is a Google Fonts stylesheet, so the card must be opened over HTTP and not as a local file. Never @import. The host refuses any post that carries that token, so a card with it never reaches ProductSage. A Product Owner who prefers system fonts sets a system font stack in the profile, and the card then carries no link tag and renders anywhere.
 - No script tag. No external image. No percent sign that is not a CSS value.
 - No em dash or en dash.
 
@@ -47,8 +47,9 @@ Each card in a batch has its own layout concept, invented from the topic of its 
 Start from this and change the layout, not the slots. Replace each value in curly braces with the Product Owner's slot value.
 
     <!DOCTYPE html>
-    <html lang="en"><head><meta charset="UTF-8"><style>
-    @import url('{font import url}');
+    <html lang="en"><head><meta charset="UTF-8">
+    <link rel="stylesheet" href="{font import url}">
+    <style>
     *{margin:0;padding:0;box-sizing:border-box}
     html,body{width:1080px;height:1350px;overflow:hidden;background:{background}}
     .bar{position:absolute;left:0;width:1080px;height:10px;background:{accent}}

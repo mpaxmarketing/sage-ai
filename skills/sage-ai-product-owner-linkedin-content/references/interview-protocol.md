@@ -70,4 +70,4 @@ Draw out stories, experiences, knowledge, and opinions that fit the templates. T
 3. What legacy do you hope to leave behind with your work or business?
 4. What excites you most about what is next for you or your company?
 
-The questions come from the Interview Guide in MPX 1.3.6 PE Content Foundation. A change to the guide is a change to this file in a new release of the skill.
+The questions are part of the skill. A change to them is a change to this file in a new release of the skill.

@@ -1,25 +1,25 @@
 # Import format
 
-The batch lands as one JSON file that ProductSage imports. The format is owned by PS3 3.2.2 DEV Content Import JSON Schema, Version 1.0. This file carries it. Where the two disagree, the owner is right and this file is corrected by a new release of the skill. The skill makes no version check at run time. ProductSage refuses an unrecognized schema version and refuses the whole file.
+The batch lands as one JSON file that ProductSage imports. This file carries the whole format, schema version 1.0, and is the version of record for the Product Owner. M-PaX keeps it in step with the ProductSage specification in each new release of the skill. Where ProductSage refuses a file that this file allows, report the refusal, so the next release corrects this file. The skill makes no version check at run time. ProductSage refuses an unrecognized schema version and refuses the whole file.
 
 ## What ProductSage does
 
 - One batch imports into one account, one content property, and one step. There is no override per item.
-- The importer is create only. It never updates or deletes. A title that already exists on the property refuses the whole file, whatever the step.
+- The importer is create only. It never updates or deletes. A title that already exists on the property refuses the whole file, whatever the step. So a batch that has been imported is never sent again to correct it. A change to a post that has landed is made on the item in ProductSage.
 - It validates the whole document before it writes anything. Fifteen items either arrive or none do. A refused file is corrected and resubmitted.
 - It renders the body Markdown to HTML with raw HTML disabled. A tag in the body is escaped and shows up as text.
 - LinkedIn renders no Markdown. An asterisk pasted into a post shows as an asterisk. So the body is plain text with blank lines between paragraphs.
 
 ## Envelope
 
-Fixed for the batch. Take the values from the content profile and copy them exactly. Ask the Product Owner only for a value the profile does not hold.
+Fixed for the batch. Take the values from the content profile and copy them exactly. Ask the Product Owner only for a value the profile does not hold, with the prompts in content-profile.md. Never write a placeholder.
 
 | Field | Value |
 | --- | --- |
 | schema_version | "1.0" |
-| account_id | integer, from the profile |
-| property | the content property name, from the profile, exactly as it reads in the account |
-| step | "Draft" unless the profile says another step |
+| account_id | integer, from the profile. The Account page under Settings shows it. |
+| property | the content property name, from the profile, exactly as Content Properties shows it |
+| step | the name of the property's first step, from the profile, exactly as Steps shows it |
 | content_type | "Post" |
 | project_number | string such as "1.3.6", or null, from the profile |
 | item_count | the number of items. It must match. |
@@ -69,7 +69,7 @@ Write the file with a script that builds the data and calls json.dump with ensur
 
 ## Size
 
-Keep the file under about 65,000 characters. That is the size of the manual imports that worked. The cards take most of the space, so keep each card compact. The importer's real limit is not known yet. Imports run through phpMyAdmin today and no PS3 form exists. The validator warns over 65,000 characters and does not fail on size.
+The host takes a post of up to 60 items and 240,000 bytes of paste, in the field batch_text. Those limits come from the live post test of 12/1/2026. The skill keeps a file within both, and the validator fails a file over either. The host refuses any post that carries the token @import, whatever its size, so no field of the file carries it. Cards load fonts with a link tag, as image-card-spec.md says.
 
 ## Envelope example
 

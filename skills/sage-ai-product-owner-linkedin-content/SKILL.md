@@ -6,13 +6,13 @@ license: MIT
 
 # Sage_AI Product Owner LinkedIn Content
 
-Skill version 1, 2026-11-17.
+Skill version 2, 2026-12-02.
 
 This skill turns a conversation about the product into a batch of fifteen LinkedIn posts for the Product Owner's own feed. Each post has three hooks, image text, share text, and an image card. The batch lands as one import file that ProductSage accepts the first time. The skill serves Growth Factor X.3.6 Content Foundation, for the content property that publishes text posts with an image to the Product Owner's feed.
 
 The skill holds no value that belongs to one Product Owner. Account, property, brand, and style overrides come from the Product Owner's content profile. The voice comes from the transcript.
 
-The specification is the feature Sage_AI Product Owner LinkedIn Content in MPX 1.2.2 DEV Technical Specification. The import format is owned by PS3 3.2.2 DEV Content Import JSON Schema. The process the Product Owner follows is in MPX 1.3.6 PE Content Foundation. Read them when this skill is not enough.
+Everything the skill needs is in its references folder. The import format is in references/import-format.md, and that file is the version of record for the Product Owner.
 
 ## What is in this skill
 
@@ -32,6 +32,8 @@ Read style-guide.md, templates.md, import-format.md, and image-card-spec.md befo
 ### 1. Read the content profile
 
 Find the Product Owner's content profile and read it. See references/content-profile.md for where it lives, what it holds, and what to do when there is none. Ask only for a value the profile does not hold. Where the profile and this skill disagree, the profile wins, except that a template ID cannot change.
+
+Three envelope values must be real before the file is built: the account ID, the property name, and the step. Where the profile does not hold one, ask for it up front, with the prompts in references/content-profile.md, and save it to the profile once the Product Owner confirms it. Never write a placeholder such as 0 or an invented property name.
 
 ### 2. Check the skill version
 
@@ -77,7 +79,7 @@ Build one HTML card per post, as in references/image-card-spec.md. Use the brand
 
 ### 7. Assemble the file
 
-Write the posts into one import file as in references/import-format.md. Build the data in a script and write it with json.dump, never by hand. Name the file from the profile's file prefix and today's date.
+Write the posts into one import file as in references/import-format.md. Build the data in a script and write it with json.dump, never by hand. Name the file from the profile's file prefix and today's date. Keep the file within 60 items and 240,000 bytes.
 
 ### 8. Validate
 
@@ -99,7 +101,7 @@ Deliver the import file as a downloadable file. In the reply, give the Product O
 - The validator result, in one line.
 - The template spread, as a count per ID.
 - Any WARN that is still open, and any topic that was cut or reshaped.
-- The next steps that are theirs. Import the file into ProductSage by the route in use. Render the cards they want to use as PNGs, as in references/image-card-spec.md.
+- The next steps that are theirs. Import the file with Import Content in ProductSage. A batch that has been imported is never sent again to correct it. Render the cards they want to use as PNGs, as in references/image-card-spec.md.
 
 Do not paste the file or the posts into the reply. The Product Owner judges the voice, so offer to revise any post. When they ask for a change, change the source, rebuild, and validate again.
 

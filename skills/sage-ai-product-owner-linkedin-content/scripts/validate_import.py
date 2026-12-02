@@ -12,8 +12,8 @@ Options:
   --template-id ID        An extra template ID the Product Owner's profile defines. Repeat as needed.
   --allow-tell WORD       A word or phrase from the tells list that the Product Owner really uses. Repeat as needed.
   --forbid TEXT           A name or word that must not appear in a title or body. Repeat as needed.
-  --warn-chars N          Warn when the file is longer than N characters. Default 65000.
-  --max-chars N           Fail when the file is longer than N characters. Default none.
+  --max-items N           Fail when the file holds more than N items. Default 60, the host's limit.
+  --max-bytes N           Fail when the file is longer than N bytes. Default 240000, the host's limit.
 """
 import argparse
 import json
@@ -23,6 +23,9 @@ import unicodedata
 from datetime import date
 
 SCHEMA_VERSION = "1.0"
+MAX_ITEMS = 60
+MAX_BYTES = 240000
+HOST_REFUSES = "@import"
 CONTENT_TYPES = {"Article", "Carousel", "Post", "Thread", "Video", "Other"}
 ENVELOPE_FIELDS = {
     "schema_version", "account_id", "property", "step", "content_type", "project_number",
@@ -173,6 +176,8 @@ def bad_symbol(ch):
 
 def check_text_field(rep, ref, field, text, args, check_symbols=True):
     where = "[%s] %s" % (ref, field)
+    if HOST_REFUSES in text.lower():
+        rep.fail(where, "contains @import. The host refuses any post that carries that token.")
     for d in EM_EN:
         if d in text:
             rep.fail(where, "contains %s (%s). Use separate short sentences." % (
@@ -272,6 +277,8 @@ def check_media_code(rep, ref, code):
             rep.fail(where, "contains an %s dash" % ("em" if d == EM_EN[0] else "en"))
     if re.search(r"<script", code, re.I):
         rep.fail(where, "contains a script tag")
+    if HOST_REFUSES in code.lower():
+        rep.fail(where, "contains @import. The host refuses any post that carries that token. Load fonts with a link tag.")
     if "%" in re.sub(r"[0-9.]+%", "", code):
         rep.warn(where, "contains a percent sign that is not a CSS percentage. Check for a leftover template marker.")
 
@@ -289,10 +296,8 @@ def validate(raw_bytes, text, args):
     rep = Report()
     if raw_bytes.startswith(b"\xef\xbb\xbf"):
         rep.fail("file", "starts with a byte order mark. The file must be UTF-8 with no BOM.")
-    if len(text) > args.warn_chars:
-        rep.warn("file", "%d characters, over the %d guard. The manual imports that worked ran about 65,000." % (len(text), args.warn_chars))
-    if args.max_chars and len(text) > args.max_chars:
-        rep.fail("file", "%d characters, over the %d limit" % (len(text), args.max_chars))
+    if len(raw_bytes) > args.max_bytes:
+        rep.fail("file", "%d bytes, over the %d byte limit of the host" % (len(raw_bytes), args.max_bytes))
     try:
         doc = json.loads(text.lstrip("﻿"))
     except json.JSONDecodeError as e:
@@ -334,6 +339,8 @@ def validate(raw_bytes, text, args):
     if not isinstance(items, list) or not items:
         rep.fail("envelope", "items must be a non-empty array")
         return rep
+    if len(items) > args.max_items:
+        rep.fail("envelope", "items holds %d, over the %d item limit of the host" % (len(items), args.max_items))
     ic = doc.get("item_count")
     if isinstance(ic, int) and ic != len(items):
         rep.fail("envelope", "item_count is %d but items holds %d" % (ic, len(items)))
@@ -409,8 +416,8 @@ def main(argv=None):
     ap.add_argument("--template-id", action="append", default=[])
     ap.add_argument("--allow-tell", action="append", default=[])
     ap.add_argument("--forbid", action="append", default=["interviewer"])
-    ap.add_argument("--warn-chars", type=int, default=65000)
-    ap.add_argument("--max-chars", type=int, default=0)
+    ap.add_argument("--max-items", type=int, default=MAX_ITEMS)
+    ap.add_argument("--max-bytes", type=int, default=MAX_BYTES)
     args = ap.parse_args(argv)
     try:
         raw = open(args.file, "rb").read()
@@ -423,7 +430,7 @@ def main(argv=None):
         print("FAIL %s: %s" % (where, msg))
     for where, msg in rep.warns:
         print("WARN %s: %s" % (where, msg))
-    print("%d failed, %d warnings, %d characters" % (len(rep.fails), len(rep.warns), len(text)))
+    print("%d failed, %d warnings, %d bytes" % (len(rep.fails), len(rep.warns), len(raw)))
     return 1 if rep.fails else 0
 
 

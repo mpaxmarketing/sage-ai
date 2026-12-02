@@ -18,10 +18,16 @@ The batch values. They are the same for every run.
 
 - account_id. An integer.
 - property. The content property name, exactly as it reads in ProductSage.
-- step. Usually Draft.
+- step. The name of the property's first step, exactly as ProductSage shows it.
 - project_number. A string such as 0.3.6, or none.
 - generated_by name. The short name used in the generated_by line.
 - file prefix. The prefix for the output file name. It defaults to the property name.
+
+The skill asks for the account ID, the property, and the step the first time, in one message, and saves them to the profile once the Product Owner confirms them. After that it reads them from the profile and does not ask again. It never writes a placeholder.
+
+- Account ID. Open Settings, then the Account page. The account ID is shown there.
+- Property. Open Content Properties and copy the name of the property exactly.
+- Step. In Content Properties, click Steps for that property, and copy the name of the first step exactly.
 
 ### Brand slots
 
@@ -35,7 +41,7 @@ Taken from the Product Owner's Brand Development document. Each is a value.
 - watermark text
 - heading font and its weight
 - body font
-- font import URL, or a system font stack
+- font import URL, or a system font stack. The URL goes in a link tag, never in @import.
 
 ### Style overrides
 
@@ -63,7 +69,7 @@ Use this to create a profile. Replace every item in square brackets.
     Envelope
     account_id: [integer]
     property: [property name]
-    step: Draft
+    step: [name of the first step]
     project_number: [X.Y.Z or none]
     generated_by name: [short name]
     file prefix: [prefix]
