@@ -21,6 +21,15 @@
       "notes": "First release. Turns a transcript, a captured interview, or a Sage_AI interview into fifteen LinkedIn posts, each with three hooks, image text, share text, and an HTML image card, as one validated ProductSage import file. Reads the Product Owner's content profile for envelope values, brand slots, and style overrides. Carries templates A to O, the style rules, the import format at schema version 1.0, the interview questions, and a validator with a self test. Second release. Card fonts load with a link tag and never with @import, and the validator fails a file that carries @import. The skill asks for the account ID, the property, and the step, and saves them to the content profile. The size limits are 60 items and 240,000 bytes. import-format.md is the version of record for the import format, and the skill names no internal document."
     },
     {
+      "type": "skill",
+      "name": "Sage_AI Knowledge Base Article",
+      "version": "1",
+      "date": "2026-12-05",
+      "path": "skills/sage-ai-knowledge-base-article",
+      "package": "skills/sage-ai-knowledge-base-article/sage-ai-knowledge-base-article.zip",
+      "notes": "First release. Turns a topic, a keyword, or a link to a source work into one Knowledge Base article for a ProductSage library. Reads the KB Library Brief that the Product Owner pastes at the start of every run, so it holds no library value and no copy of the Knowledge Base kit. Delivers a validated article package for Create Article and an HTML card, each shown in the chat to copy. Carries a brief reader, a package builder, a validator whose limits come from the article template in the brief, a card builder, a card check, and a self test of 101 cases run against deliberately broken input, with the three PS3 seed packages as passing controls. A brief whose Excluded terms read Not set means no excluded terms."
+    },
+    {
       "type": "stub",
       "name": "Sage_AI Project Instructions Stub",
       "version": "3.0",

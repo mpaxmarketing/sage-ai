@@ -1,0 +1,210 @@
+KB LIBRARY BRIEF
+
+PART 1. THE LIBRARY
+
+Library name: Test Library
+kb_key: mpx
+Publisher name: M-PaX Test
+
+PART 2. THE INSTRUCTION SET
+
+# Knowledge Base Instruction Set
+
+Draft G. Test fixture. It holds no rules.
+
+PART 3. THE DRAFTING PARAMETERS
+
+Topic statement: Test topic.
+
+Audience statement: Test audience.
+
+Tone guidance: Test tone.
+
+Excluded terms: Not set
+
+Body length range: between 600 and 1500 words.
+
+PART 4. THE HUBS
+
+Hub 1: Positioning and Messaging
+  Slug: positioning-and-messaging
+  Head term: product positioning
+  Question: Test question one?
+  Status: Live
+
+Hub 2: Pricing
+  Slug: pricing
+  Head term: product pricing
+  Question: Test question two?
+  Status: Live
+
+Hub 3: Market Research
+  Slug: market-research
+  Head term: market research
+  Question: Test question three?
+  Status: Draft
+
+PART 5. THE REGISTRIES
+
+Authors
+
+Author 1: April Dunford, slug april-dunford, organization Ambient Strategy
+Author 2: Retired Person, slug retired-person, organization Nowhere, Retired
+
+Sources
+
+Source 1: Lenny's Newsletter, slug lennys-newsletter, source type Newsletter
+Source 2: Old Journal, slug old-journal, source type Publication, Retired
+
+PART 6. THE TEMPLATES
+
+The Article Template
+
+# Test Article Template
+
+Draft E. Test fixture. It carries only the key tables, in the same shape as the real template.
+
+## The Envelope
+
+Four keys, at the top level of the document.
+
+| Key | Holds | Limit |
+| --- | --- | --- |
+| schema_version | The contract version the session wrote to. kb-article-1 is no longer accepted. An unrecognized version refuses the document. | kb-article-2 |
+| kb_key | A confirmation check, never the source of the library. The library comes from the screen. A mismatch refuses the document and names both values. | From the brief |
+| generated_on | The date the session produced the document. | YYYY-MM-DD |
+| generated_by | Which session or instruction set version produced it. | Short text |
+
+
+## The Article
+
+One object, under the key article.
+
+| Key | Holds | Limit |
+| --- | --- | --- |
+| title | The article title. It renders as the only H1 on the page. | varchar 255, required |
+| slug | Lower case letters and digits joined by single hyphens. Never a dot. Not a slug the registry already holds. | varchar 255, required |
+| target_keyword | The term the article is written to rank for. Never the hub's own head term. | varchar 255 |
+| meta_title | The title element and og:title. It does not change the H1. | varchar 255 |
+| meta_description | The description meta and og:description. | varchar 320 |
+| question | The question the article answers, as the reader would ask it. It renders under the title. | varchar 500 |
+| takeaway | The conclusion, up front. It renders as a lead block above the body, as escaped text in one paragraph rather than as Markdown. | text |
+| hub_summary | A short summary for the hub roll-up to stack. Written for every article. | text |
+| body | The article, as Markdown, opening at H2. The title already took the H1. | mediumtext, within the library's word range |
+| hub | The slug of a hub that already exists in the library. Resolves to hub_id. An import never creates a hub. | An existing hub slug, required |
+| media_source_code | Never in the package. A package that carries it is refused, and the refusal names that key. The card travels as its own file. | Refused |
+| notes | Optional. Internal working material, never rendered and never sent to a session. | text |
+
+
+### sources
+
+| Key | Holds | Limit |
+| --- | --- | --- |
+| slug | The source's slug. | varchar 255 |
+| citation_url | The address of the specific work cited. It is written to the article to source row. It is not the source's own publication_url. | varchar 500 |
+
+A source the library does not hold carries these beside its slug.
+
+| Key | Holds | Limit |
+| --- | --- | --- |
+| source_name | Required. The publication, platform, or organization. | varchar 255 |
+| source_type | What kind of thing it is. A publication, a platform, a company, a research body. | varchar 255 |
+| description | One or two sentences on what the source is and why a reader would trust it. | text |
+| publication_url | The home of the publication. | varchar 255 |
+| meta_title | For the source page. | varchar 255 |
+| meta_description | For the source page. | varchar 320 |
+
+
+### authors
+
+| Key | Holds | Limit |
+| --- | --- | --- |
+| slug | The author's slug, lower case and hyphenated, including a middle initial where one is used. | varchar 255 |
+
+An author the library does not hold carries these beside the slug.
+
+| Key | Holds | Limit |
+| --- | --- | --- |
+| author_first | Required. | varchar 255 |
+| author_middle | Where they use one. | varchar 255 |
+| author_last | Required. | varchar 255 |
+| credentials | Post-nominal and abbreviated. Empty where there are none. | varchar 255 |
+| author_title | Their role. | varchar 255 |
+| organization | Where they hold it. | varchar 255 |
+| bio | Three to five sentences, from the research pass. Renders as Markdown. | text |
+| external_url | A confirmed address the author controls. Empty where none is confirmed. | varchar 255 |
+| meta_title | For the author page. | varchar 255 |
+| meta_description | For the author page. | varchar 320 |
+
+author_full is generated by the database. It is never in the document.
+
+
+
+The Card Template
+
+# Test Card Template
+
+Draft E. Test fixture.
+
+## The Template
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>[Article title]</title>
+<style>
+  /* FONT IMPORT. Where the standing instructions give a Card font import, it replaces this comment. */
+  /* Role values. Neutral as written. A library's standing instructions name its own. */
+  :root {
+    --card-ground: #1f2328;
+    --card-text: #ffffff;
+    --card-muted: #b4b8bf;
+    --card-accent: #8a9099;
+    --card-font-headline: system-ui, Arial, sans-serif;
+    --card-font-text: system-ui, Arial, sans-serif;
+    --card-font-label: Consolas, Menlo, monospace;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1200px; height:630px; overflow:hidden; background:var(--card-ground); font-family:var(--card-font-text); }
+  .card { width:1200px; height:630px; background:var(--card-ground); position:relative; display:flex; flex-direction:column; overflow:hidden; }
+  .top-bar { width:100%; height:8px; background:var(--card-accent); flex-shrink:0; }
+  .bg-texture { position:absolute; top:0; left:0; right:0; bottom:0; background-image:repeating-linear-gradient(-45deg,transparent,transparent 40px,rgba(255,255,255,0.012) 40px,rgba(255,255,255,0.012) 41px); pointer-events:none; z-index:0; }
+  .content { flex:1; display:flex; flex-direction:column; justify-content:center; padding:48px 80px; position:relative; z-index:1; }
+  .eyebrow { font-family:var(--card-font-label); font-size:22px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--card-accent); margin-bottom:28px; }
+  .headline { font-family:var(--card-font-headline); font-weight:600; font-size:64px; line-height:1.1; letter-spacing:-0.01em; color:var(--card-text); margin-bottom:24px; }
+  .subtext { font-family:var(--card-font-text); font-size:28px; font-weight:400; line-height:1.4; color:var(--card-muted); }
+  .watermark { text-align:center; padding:12px 0; font-family:var(--card-font-label); font-size:16px; font-weight:600; letter-spacing:0.16em; color:var(--card-muted); flex-shrink:0; position:relative; z-index:1; }
+  .bottom-bar { height:8px; background:var(--card-accent); flex-shrink:0; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top-bar"></div>
+  <div class="bg-texture"></div>
+  <div class="content">
+    <div class="eyebrow">[Hub name]</div>
+    <div class="headline">[Article title]</div>
+    <div class="subtext">[One line from the takeaway]</div>
+  </div>
+  <div class="watermark">[Publisher name]</div>
+  <div class="bottom-bar"></div>
+</div>
+</body>
+</html>
+```
+
+PART 7. THE STANDING INSTRUCTIONS
+
+- Test standing instruction.
+
+The card. Set these values on every card for this library, exactly as written.
+- Card ground: #20242a
+- Card text: #FFFFFF
+- Card muted text: #c8ccd2
+- Card accent: #3aa17e
+- Card headline face: Raleway, Trebuchet MS, Helvetica, sans-serif
+- Card text face: Inter, Helvetica Neue, Arial, sans-serif
+- Card label face: JetBrains Mono, Consolas, Menlo, monospace
+- Card font import: @import url('https://fonts.googleapis.com/css2?family=Raleway:wght@600&family=Inter:wght@400&family=JetBrains+Mono:wght@600&display=swap');

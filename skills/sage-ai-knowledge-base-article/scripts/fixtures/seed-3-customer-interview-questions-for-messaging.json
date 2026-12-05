@@ -1,0 +1,44 @@
+{
+  "schema_version": "kb-article-2",
+  "kb_key": "mpx",
+  "generated_on": "2026-09-23",
+  "generated_by": "Sage_AI KB Instruction Set Draft B",
+  "article": {
+    "title": "Customer Interview Questions That Find Your Messaging",
+    "slug": "customer-interview-questions-for-messaging",
+    "target_keyword": "customer interview questions for messaging",
+    "meta_title": "Customer Interview Questions for Messaging That Converts",
+    "meta_description": "Buyers scan for words that match what is already in their heads. Matt Lerner's method finds those words in interviews with recent buyers, then tests them.",
+    "question": "Customers who try the product stay, but most visitors leave. Are we describing it in the wrong words?",
+    "takeaway": "When a product that works still converts poorly, the words are often the cause. Visitors scan for a match with goals and struggles already in their heads. Matt Lerner's method finds those words by interviewing recent buyers about how they came to buy, turns their goals into headlines that finish the sentence Now you can, checks that strangers understand them in five seconds, and only then tests them in ads.",
+    "hub_summary": "Interview recent buyers about how they came to buy and write down their exact words. Messaging built from their language converts because it matches what they are already looking for.",
+    "body": "## When the words are the reason buyers leave\n\nYour product works and customers who try it stay. Yet ads barely pay for themselves, the website converts a few percent of visitors, and nobody but the founder can sell it well.\n\nMatt Lerner, who ran B2B growth teams at PayPal and later invested at 500 Startups, argues in First Round Review that the cause is often a handful of words. He calls the fix language-market fit. It means describing the product in words that match goals and struggles your buyers already carry.\n\nHis opening example is one headline change. \"Accelerate your learning. Develop your thinking through online discussion\" converted 3 percent of visitors. \"Organize, share and take notes on web pages, PDFs and academic papers easily, so you can learn faster, remember more and get things done\" converted 30 percent. Same product, same traffic.\n\n## Why exact words matter\n\nLerner's explanation starts with how people read a site they do not know. They do not read it. They scan, looking for a match with something already in their heads, and decide in an instant whether to stay.\n\nPsychologists call this goal-directed attention. The visitor holds a target, a goal or a struggle, and pattern-matches against it before conscious thought begins. Words that match get more attention. Words that do not, however accurate, are passed over.\n\nA company everyone knows can get away with abstract language. A company nobody knows cannot. It has to use the buyer's words, and the only reliable way to learn them is to ask.\n\n## Interview the people who just bought\n\nThe research is an interview. Lerner uses the jobs-to-be-done technique developed by Clayton Christensen and Bob Moesta, which treats a purchase as hiring a product to make progress on something.\n\nFind someone who recently bought your product. Before launch, find someone who bought a competitor's product, built a workaround, or asked around for alternatives. What matters is that they recently spent time and money on the problem you solve.\n\nAsk them to walk through the purchase from the beginning, as if you were filming a documentary. When did they first notice the struggle? Where did they look for help? What did they try first? What will this purchase let them do, and why does that matter?\n\nTwo habits make the interview work.\n\n- When they use a vague word such as better, flexible, or all-in-one, stop and ask what it means to them.\n- When they describe a decision, ask what prompted it on that particular day.\n\nWrite down their exact words. After about five interviews, patterns appear. One founder in the article ran his transcripts through a text analysis tool, pulled out the verbs customers used most, and built his 30 percent headline from them.\n\n## Turn their words into headlines\n\nTake the goals and struggles you heard and write them as headlines that finish the sentence \"Now you can.\" If your headline instead finishes \"Our product is,\" you are using your words, not theirs.\n\nLerner's warnings are specific. Avoid platitudes such as all-in-one, faster, revolutionary, and convenient, because buyers cannot tell what they mean and discount them as marketing. Stay specific even when the audience is broad. One compliance startup selling to very different industries found its winning lines were concrete, such as \"I'm not ready for an audit.\"\n\n## Check that strangers understand\n\nA test can show which headline wins. It cannot show why. So check comprehension first.\n\nShow each headline to someone for five seconds, then take it away. Ask what it said, what they think the product does, and what it would do for them. If they can only repeat the words back, they did not understand them. Test each headline on four people, revise, and repeat. Four rounds fit in an afternoon.\n\nOnly then test the finalists quantitatively. Lerner suggests running the same simple ad with different headlines, because landing page tests take too long without heavy traffic.\n\n## What this means for a founder-led company\n\nExpect the result to sound plain. Lerner warns that marketers will call it boring. That is the point. A company without decades of awareness has to be understood before it can be admired.\n\nThe interviews are the part to start this week. Five conversations with recent buyers, recorded in their own words, give you language no brainstorm will produce.",
+    "hub": "market-research",
+    "notes": "Package 3 of KB Sprint: Article Package. Exercises a new source and a new author together, and takes the Market and Buyer Research hub Live on first publish. The author's company was Startup Core Strengths when the article was written and is now SYSTM."
+  },
+  "sources": [
+    {
+      "slug": "first-round-review",
+      "citation_url": "https://review.firstround.com/finding-language-market-fit-how-to-make-customers-feel-like-youve-read-their-minds/",
+      "source_name": "First Round Review",
+      "source_type": "Publication",
+      "description": "The editorial publication of First Round Capital, a seed stage venture firm. It publishes long form practical advice from founders and operators on building companies, free to read.",
+      "publication_url": "https://review.firstround.com/",
+      "meta_title": "First Round Review",
+      "meta_description": "Articles in this library drawn from First Round Review, First Round Capital's publication of practical advice from founders and operators."
+    }
+  ],
+  "authors": [
+    {
+      "slug": "matt-lerner",
+      "author_first": "Matt",
+      "author_last": "Lerner",
+      "author_title": "Co-founder",
+      "organization": "SYSTM",
+      "bio": "Matt Lerner is co-founder of SYSTM, formerly Startup Core Strengths, which coaches early stage startups on growth. He joined PayPal in 2004 and ran B2B growth teams there, then invested in early stage companies at 500 Startups. He has lectured at Stanford Business School and is the author of Growth Levers and How to Find Them. He writes a weekly newsletter for founders on startup growth.",
+      "external_url": "https://www.systm.co/about-matt-lerner",
+      "meta_title": "Matt Lerner",
+      "meta_description": "Articles in this library drawn from the work of Matt Lerner, co-founder of SYSTM, on startup growth, messaging, and customer research."
+    }
+  ]
+}
