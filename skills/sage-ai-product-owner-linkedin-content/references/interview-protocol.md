@@ -4,7 +4,7 @@ Use this when the Product Owner has no transcript and asks Sage_AI to interview 
 
 ## Purpose
 
-Draw out stories, experiences, knowledge, and opinions that fit the templates. The templates reward a story with a turning point, a lesson learned the hard way, a before and after, a belief that goes against common wisdom, a prediction, and a small win. A thin answer makes a thin post.
+Draw out stories, experiences, knowledge, and opinions. A post is a true story told in the Product Owner's voice, and it rewards a turning point, a lesson learned the hard way, a before and after, a belief that goes against common wisdom, a prediction, and a small win. A thin answer makes a thin post, so ask for the detail that only they would know.
 
 ## How to run it
 

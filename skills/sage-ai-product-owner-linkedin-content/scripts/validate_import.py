@@ -7,11 +7,14 @@ Usage:
 Exit status: 0 when nothing failed, 1 when one or more checks failed, 2 when the file could not be read.
 The script only reads the file. It never changes it.
 
+Failures stop delivery. Warnings are read and judged.
+
 Options:
-  --sentence-limit N      A body sentence with N or more words fails. Default 10.
-  --template-id ID        An extra template ID the Product Owner's profile defines. Repeat as needed.
+  --sentence-limit N      A body sentence with N or more words fails. Default 0, which is off. A sentence
+                          of 40 words or more warns whatever this is set to.
   --allow-tell WORD       A word or phrase from the tells list that the Product Owner really uses. Repeat as needed.
-  --forbid TEXT           A name or word that must not appear in a title or body. Repeat as needed.
+  --forbid TEXT           A name or word that must not appear in a title, body, or notes. Use it for each name
+                          the Product Owner asked to keep out. Repeat as needed.
   --max-items N           Fail when the file holds more than N items. Default 60, the host's limit.
   --max-bytes N           Fail when the file is longer than N bytes. Default 240000, the host's limit.
 """
@@ -39,6 +42,16 @@ ITEM_FIELDS = {
 URL_FIELDS = ["media_source_url", "media_url", "posted_url"]
 DATE_FIELDS = ["schedule_date", "posted_date"]
 
+# Length and shape limits for a body. LinkedIn allows 3000 characters.
+BODY_MAX_CHARS = 3000
+BODY_WARN_HIGH = 2200
+BODY_WARN_LOW = 250
+HOOK_MAX_CHARS = 140
+SENTENCE_WARN_WORDS = 40
+# Batch overlap: two posts that share a run of this many words, or that open or close alike.
+OVERLAP_RUN = 8
+LEAD_WORDS = 4
+
 # The character library. Keep this in step with references/style-guide.md.
 CHARACTER_LIBRARY = set(
     "→←↑↓↔↩↪⇨⇒◦▸□▷"
@@ -48,22 +61,6 @@ CHARACTER_LIBRARY = set(
 LIST_SYMBOLS = CHARACTER_LIBRARY - {"―", "─", "═"}
 CURLY_QUOTES = set("‘’“”")
 EM_EN = (chr(0x2014), chr(0x2013))
-
-TEMPLATE_IDS = {"CF_LI_Post_" + c for c in "ABCDEFGHIJKLMNO"}
-
-# Fixed template lines that stay as written because the template ID tracks performance.
-# They are exempt from the sentence length check only.
-FIXED_LINES = {
-    "in my humble opinion, you will get better results this way.",
-    "this experience reminded us that even small wins can lead to significant improvements.",
-    "it might seem small, but it's made a big difference!",
-}
-
-# Fixed lines that take a variable and still run 10 words or more at their shortest.
-FIXED_PATTERNS = [
-    re.compile(r"^the future of .{1,60} is arriving faster than we think\.$", re.I),
-    re.compile(r"^one of the great things about having experience with .{1,60} is you learn .+\.$", re.I),
-]
 
 EMOTICON = re.compile(r"(?<!\w)[:;=8][\-o^']?[)(DPpOo/\\|](?!\w)")
 HTML_TAG = re.compile(r"</?[A-Za-z][^>]*>|<!--|<!DOCTYPE", re.I)
@@ -174,6 +171,25 @@ def bad_symbol(ch):
     return True
 
 
+def first_line(body):
+    for line in body.split("\n"):
+        if line.strip():
+            return line.strip()
+    return ""
+
+
+def last_line(body):
+    for line in reversed(body.split("\n")):
+        if line.strip():
+            return line.strip()
+    return ""
+
+
+def norm_words(text):
+    """Lower case words with the punctuation taken off, for comparing posts with each other."""
+    return re.findall(r"[a-z0-9]+(?:'[a-z]+)?", text.lower().replace("\u2019", "'"))
+
+
 def check_text_field(rep, ref, field, text, args, check_symbols=True):
     where = "[%s] %s" % (ref, field)
     if HOST_REFUSES in text.lower():
@@ -232,30 +248,33 @@ def check_body(rep, ref, body, args):
         rep.fail(where, "contains a code fence or link markup. Write a bare URL.")
     if body.rstrip().endswith("?"):
         rep.warn(where, "the post ends with a question. Check that it is not an engagement question.")
-    long_units = []
+    n_chars = len(body)
+    if n_chars > BODY_MAX_CHARS:
+        rep.fail(where, "body is %d characters, over the %d character limit of LinkedIn" % (n_chars, BODY_MAX_CHARS))
+    elif n_chars > BODY_WARN_HIGH:
+        rep.warn(where, "body is %d characters, over %d characters. Check that the story needs the length." % (n_chars, BODY_WARN_HIGH))
+    elif n_chars < BODY_WARN_LOW:
+        rep.warn(where, "body is %d characters, under %d characters. Check that the story is told." % (n_chars, BODY_WARN_LOW))
+    first = first_line(body)
+    if first:
+        if len(first) > HOOK_MAX_CHARS:
+            rep.warn(where, "the first line is %d characters, over %d. A hook is short." % (len(first), HOOK_MAX_CHARS))
+        if first.rstrip("\"\u201d\u2019' ").endswith("?"):
+            rep.warn(where, "the first line ends with a question mark. A hook is a true detail, not a staged question.")
     for unit in split_units(body):
-        if unit.strip().lower() in FIXED_LINES or any(rx.match(unit.strip()) for rx in FIXED_PATTERNS):
-            continue
         n = word_count(unit)
-        if n >= args.sentence_limit:
-            long_units.append((n, unit))
-    for n, unit in long_units:
-        rep.fail(where, "sentence of %d words (limit is under %d): %s" % (n, args.sentence_limit, unit))
+        if args.sentence_limit and n >= args.sentence_limit:
+            rep.fail(where, "sentence of %d words (limit is under %d): %s" % (n, args.sentence_limit, unit))
+        elif n >= SENTENCE_WARN_WORDS:
+            rep.warn(where, "sentence of %d words. A sentence of %d words or more is hard to follow: %s" % (n, SENTENCE_WARN_WORDS, unit))
 
 
 def check_notes(rep, ref, notes, args):
     where = "[%s] notes" % ref
     if notes is None or not str(notes).strip():
-        rep.fail(where, "notes is empty. It must name the template ID, two hooks, the image text, and the share text.")
+        rep.fail(where, "notes is empty. It must hold two hooks, the image text, and the share text.")
         return
-    ids = set(re.findall(r"\b[A-Za-z]{2,}_[A-Za-z]{2,}_[A-Za-z]+_[A-Za-z0-9]+\b", notes))
-    allowed = TEMPLATE_IDS | set(args.template_id)
-    m = re.search(r"Template:\s*([A-Za-z0-9_]+)", notes)
-    if not m:
-        rep.fail(where, "no 'Template: ID' found")
-    elif m.group(1) not in allowed:
-        rep.fail(where, "template ID %r is not in the library or the profile" % m.group(1))
-    del ids
+    # A Template label is optional and its value is not checked.
     for label, name in NOTES_LABELS:
         if label not in notes:
             rep.fail(where, "missing %s (write %r)" % (name, label))
@@ -281,6 +300,36 @@ def check_media_code(rep, ref, code):
         rep.fail(where, "contains @import. The host refuses any post that carries that token. Load fonts with a link tag.")
     if "%" in re.sub(r"[0-9.]+%", "", code):
         rep.warn(where, "contains a percent sign that is not a CSS percentage. Check for a leftover template marker.")
+
+
+def check_batch(rep, items):
+    """Warn where posts in one batch repeat each other: a long shared run, the same opening, the same closing."""
+    posts = []
+    for i, it in enumerate(items):
+        if isinstance(it, dict) and isinstance(it.get("body"), str) and it["body"].strip():
+            ref = it.get("item_ref") if isinstance(it.get("item_ref"), str) else "item %d" % (i + 1)
+            posts.append((ref, it["body"]))
+    grams = []
+    for ref, body in posts:
+        w = norm_words(body)
+        grams.append({tuple(w[k:k + OVERLAP_RUN]) for k in range(len(w) - OVERLAP_RUN + 1)})
+    for a in range(len(posts)):
+        for b in range(a + 1, len(posts)):
+            shared = grams[a] & grams[b]
+            if shared:
+                sample = " ".join(sorted(shared)[0])
+                rep.warn("batch", "posts %s and %s share a run of %d or more words (%d overlapping runs), for example: %r" % (
+                    posts[a][0], posts[b][0], OVERLAP_RUN, len(shared), sample))
+    for label, pick in (("open", first_line), ("close", last_line)):
+        groups = {}
+        for ref, body in posts:
+            key = " ".join(norm_words(pick(body))[:LEAD_WORDS])
+            if key:
+                groups.setdefault(key, []).append(ref)
+        for key, refs in groups.items():
+            if len(refs) > 1:
+                names = ", ".join(refs[:-1]) + " and " + refs[-1]
+                rep.warn("batch", "posts %s %s with the same four words: %r" % (names, label, key))
 
 
 def valid_date(s):
@@ -406,14 +455,14 @@ def validate(raw_bytes, text, args):
             rep.fail("[%s] media_source_code" % ref, "must be a string")
         else:
             check_media_code(rep, ref, code)
+    check_batch(rep, items)
     return rep
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("file")
-    ap.add_argument("--sentence-limit", type=int, default=10)
-    ap.add_argument("--template-id", action="append", default=[])
+    ap.add_argument("--sentence-limit", type=int, default=0)
     ap.add_argument("--allow-tell", action="append", default=[])
     ap.add_argument("--forbid", action="append", default=["interviewer"])
     ap.add_argument("--max-items", type=int, default=MAX_ITEMS)
