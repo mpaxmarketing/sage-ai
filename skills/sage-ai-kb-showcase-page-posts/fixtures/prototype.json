@@ -1,0 +1,41 @@
+{
+  "profile": {
+    "account_id": 1,
+    "property": "TEST_SHOWCASE",
+    "step": "Draft",
+    "project_number": "0.3.6",
+    "generated_by": "Selftest",
+    "file_prefix": "TEST_SHOWCASE",
+    "cta": "Need an outside engineering team?\nDirks Instruments designs and builds custom test equipment and provides engineering design services for small and mid-size manufacturers. We take on the specialized, low-volume work larger firms pass over.",
+    "brand": {"background": "#10202e", "accent": "#e8a33d", "text": "#f4f1ea", "muted": "#b9c4cf", "watermark_color": "#5d6f7f",
+              "watermark_text": "Dirks Instruments", "heading_font": "'Inter', sans-serif", "body_font": "'Inter', sans-serif",
+              "font_import": "https://fonts.googleapis.com/css2?family=Inter:wght@500;900&display=swap"}
+  },
+  "post": {
+    "title": "Build or buy a test fixture and what the hours really cost",
+    "hook": "Teams often budget $500 to $2,000 in parts and about a week of engineering for a test fixture. The parts are the small number. The hours are the big one.",
+    "curated_from": "An article from FixturFab compares the cost of DIY test fixtures versus custom-built.",
+    "commentary": [
+      "A simple fixture takes 40 to 80 hours, plus two or three rounds of debugging. In FixturFab's worked example, 150 test points and a 5,000-unit target, building in house comes to about $14,800. Buying one and integrating it comes to roughly $4,000 to $7,000.",
+      "The risk is the core consideration. In one case, a board that passed design validation showed a 15% failure rate. The team spent two weeks checking solder joints and questioning the assembly house. The cause was three misaligned probes.",
+      "Building still makes sense for a very simple board, a one-off prototype, or a team with fixture experience and spare time."
+    ],
+    "key_points": [
+      "Price the hours, not the parts.",
+      "Hidden costs are debugging, maintenance, and misread failures.",
+      "Eight warning signs favor buying, and three or more point that way. They include more than 50 test points, dual-sided probing, a timeline under four weeks, and a contract manufacturer downstream.",
+      "Ask your contract manufacturer for its tooling standard before you build.",
+      "Buying the fixture and owning the test software is often the best balance.",
+      "Document probe maps, wiring diagrams, and debug steps either way."
+    ],
+    "credit": {
+      "source": "FixturFab", "authors": "the FixturFab Team", "article_title": "Test Fixture: Build vs. Buy Decision Guide",
+      "updated": "February 2026",
+      "note": "The figures above are FixturFab's own estimates for spring-probe fixtures on circuit boards.",
+      "tags": [{"name": "FixturFab", "address": "none", "status": "unconfirmed"}]
+    },
+    "image_headline": "The parts are the small number",
+    "image_subtext": "What a test fixture costs in hours",
+    "headline_emphasis": "small"
+  }
+}
