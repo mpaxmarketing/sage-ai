@@ -1,18 +1,20 @@
 # Style guide
 
-These rules are the skill's defaults. The Content Profile can change a rule where it says so, with a reason. A showcase post is written for a company page and not for a person's feed, so it has no first person voice of a Product Owner. It is curated commentary on one source article, in plain, professional words.
+These rules are the skill's defaults. The Content Profile can change a rule where it says so, with a reason. A showcase post is written for a company page and not for a person's feed, so it has no first person voice of a Product Owner. It is a standalone digest of one source article, in plain, professional words. The audience gets the key information and does not need to read the source.
 
 ## Voice
 
-- Write for the page. Use "we" only where the Content Profile gives the page a voice that says "we". Otherwise write about the source and the subject.
+- Write for the page. Use "we" only where the Content Profile gives the page a voice that says "we". Otherwise write about the subject.
+- State the ideas as direct statements. Do not write "the author says", "the article argues", or any phrase that reviews the source. The validator warns on them.
+- The source is named twice only, in the Curated From line and the Credit. The author is named once, in the Credit. The validator warns on a name that appears elsewhere.
 - Be clear, professional, concise, and credible. Keep it business lighthearted where the source allows.
-- The source article is the only source of fact. Do not add a number, a case, a name, a result, or a claim the article does not hold. Where the article gives a figure that is its own estimate, say whose figure it is. The Credit carries that note.
+- The source article is the only source of fact. Do not add a number, a case, a name, a result, or a claim the article does not hold. Where the article gives a figure that is its own estimate, state it as a figure of the case. The post adds no sentence after the Credit.
 - Never name anyone the Product Owner asked to keep out.
 - Never copy sentences from the source. Say it in new words, short and plain. Quote at most a short phrase, and only where the exact words matter.
 
 ## The six elements
 
-Every post has six elements in this order. references/post-format.md holds the rules for each one.
+Every post has six elements in this order. references/post-format.md holds the rules for each one. The Commentary runs three short paragraphs: the strongest concrete detail, the idea, then the method or order. The Key Points read as cliff notes, and one can be the single action to take.
 
 1. Hook
 2. Curated From
@@ -33,13 +35,13 @@ The Call to Action is the Product Owner's own text from the Content Profile. It 
 
 - Never use an em dash or an en dash, in any field. Use separate short sentences.
 - Never use emoticons or emoji.
-- Use symbols sparingly. Use only the characters in the library below. The one added symbol is the @ sign, and it appears only in the Credit.
+- Use symbols sparingly. Use only the characters in the library below. The post carries no @ sign anywhere.
 - Start every Key Points line with one character from the library. Use an arrow as the default. Do not use periods after list items that are fragments. If an item holds more than one complete sentence, use periods.
 - Do not use a hyphen, a number, or a dot as a list marker.
 
 ## Links
 
-No link of any kind appears in the body. That includes the source article, the Knowledge Base, a website, and a web address written without http. The Call to Action is plain text. Readers reach the Knowledge Base from the page's own link, not from the post.
+No link of any kind appears in the body, and no @ tag. That includes the source article, the Knowledge Base, a website, and a web address written without http. The Call to Action is plain text. Readers reach the Knowledge Base from the page's own link, not from the post.
 
 ## Engagement
 

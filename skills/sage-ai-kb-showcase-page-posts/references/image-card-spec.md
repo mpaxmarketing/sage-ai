@@ -1,6 +1,6 @@
 # Image card specification
 
-Every post gets one image card. A card is one standalone HTML document stored in the item's media_source_code. ProductSage stores it and does not render it. The Product Owner renders it to a PNG in Chrome and uploads the PNG to LinkedIn with the post.
+Every post gets one image card. A card is one standalone HTML document stored in the item's media_source_code. ProductSage stores it and does not render it. The card is not delivered as a separate file. The Product Owner takes it from the item, renders it to a PNG in Chrome, and uploads the PNG to LinkedIn with the post.
 
 ## Dimensions
 
@@ -22,7 +22,7 @@ The colors, fonts, and watermark come from the Product Owner's content profile. 
 | muted text | The subtext. |
 | watermark text | The company name in the footer. |
 | watermark color | Low contrast, so it does not compete. |
-| heading font | The headline. Use a heavy weight. |
+| heading font | The headline. Use a heavy weight, and load it. |
 | body font | The subtext and the watermark. |
 
 Where the Product Owner has no brand development document, choose restrained values and tell them they are placeholders to replace.
@@ -34,13 +34,13 @@ Where the Product Owner has no brand development document, choose restrained val
 - The headline from the image text, at roughly 96 to 112px in the heading font, with letter spacing of about minus 0.02em. Use the accent color to emphasize a word or two.
 - The subtext from the image text, at roughly 38 to 44px in the body font and muted text color. For a list post, use the points instead, at a size that fits.
 - A watermark with the watermark text, in spaced uppercase, about 20px, centered above the bottom bar.
-- A font link tag in the head, before the style tag, with an https address. The default is a Google Fonts stylesheet, so the card must be opened over HTTP and not as a local file. Never @import. The host refuses any post that carries that token, so a card with it never reaches ProductSage. A Product Owner who prefers system fonts sets a system font stack in the profile, and the card then carries no link tag and renders anywhere.
+- A font link tag in the head, before the style tag, with an https address. The link loads every weight the card uses. The heading weight is the heaviest weight the link loads, so the card never asks for a weight the link lacks. The build script sets it from the link, and the validator warns on a mismatch. The default is a Google Fonts stylesheet, so the card must be opened over HTTP and not as a local file. Never @import. The host refuses any post that carries that token, so a card with it never reaches ProductSage. A Product Owner who prefers system fonts sets a system font stack in the profile, and the card then carries no link tag and renders anywhere.
 - No script tag. No external image. No percent sign that is not a CSS value.
 - No em dash or en dash.
 
 ## In this skill
 
-A run makes one card. scripts/build_import.py builds it from the skeleton below, with the brand slots from the Content Profile Showcase section and the image headline and subtext from the post. Where the Product Owner wants a more designed card, change the layout and keep the slots. The notes hold the image headline and subtext only. There are no points and no share text.
+Each post makes one card. scripts/build_import.py builds it from the skeleton below, with the brand slots from the Content Profile Showcase section and the image headline and subtext from the post. Where the Product Owner wants a more designed card, change the layout and keep the slots. The notes hold the image headline and subtext only. There are no points, no credit tags, and no share text.
 
 ## One layout concept per card
 
@@ -59,7 +59,7 @@ Start from this and change the layout, not the slots. Replace each value in curl
     .bar{position:absolute;left:0;width:1080px;height:10px;background:{accent}}
     .top{top:0}.bottom{bottom:0}
     .wrap{position:absolute;left:90px;right:90px;top:180px}
-    h1{font-family:{heading font};font-weight:900;font-size:104px;line-height:1.02;letter-spacing:-0.02em;color:{text}}
+    h1{font-family:{heading font};font-weight:{heaviest loaded weight};font-size:104px;line-height:1.02;letter-spacing:-0.02em;color:{text}}
     h1 em{font-style:normal;color:{accent}}
     p{margin-top:48px;font-family:{body font};font-size:40px;line-height:1.35;color:{muted text}}
     .mark{position:absolute;bottom:48px;left:0;width:1080px;text-align:center;font-family:{body font};font-weight:500;font-size:20px;letter-spacing:.2em;text-transform:uppercase;color:{watermark color}}
@@ -74,7 +74,7 @@ Start from this and change the layout, not the slots. Replace each value in curl
 
 The Product Owner does this for each card they want to use.
 
-1. Take the HTML from the item's media_source_code and save it as a file ending in .html.
+1. Take the HTML from the item's media_source_code, in the import file or in ProductSage, and save it as a file ending in .html.
 2. Serve the folder over HTTP. For example, run npx serve in the folder.
 3. Open the file in Chrome at http://localhost:3000/filename.html. Fonts load from the internet.
 4. Open Chrome DevTools with F12.

@@ -4,9 +4,10 @@
 Usage:
   python3 -I validate_import.py FILE --cta-file CTA.txt [options]
 
-The file holds one post made from one Knowledge Base article. The body has six elements in this order:
-Hook, Curated From, Commentary, Key Points, Credit, Call to Action. The Call to Action must equal the
-text in CTA.txt, which holds the Call to Action text from the Content Profile.
+The file holds one post, or a batch of up to 60 posts, each made from one Knowledge Base article. Each
+body has six elements in this order: Hook, Curated From, Commentary, Key Points, Credit, Call to Action.
+The Call to Action must equal the text in CTA.txt, which holds the Call to Action text from the Content
+Profile. No body holds an @ sign. The Credit carries no tag.
 
 Exit status: 0 when nothing failed, 1 when one or more checks failed, 2 when the file could not be read.
 The script only reads the file. It never changes it.
@@ -21,6 +22,8 @@ Options:
                           the Product Owner asked to keep out. Repeat as needed.
   --cta-file PATH         The Call to Action text from the Content Profile. Required.
   --max-items N           Fail when the file holds more than N items. Default 60, the host's limit.
+  --existing-titles PATH  A text file with one title per line, the titles already on the property. Fail
+                          when a post repeats one, because a duplicate title refuses the whole file.
   --max-bytes N           Fail when the file is longer than N bytes. Default 240000, the host's limit.
 """
 import argparse
@@ -116,7 +119,6 @@ TELL_PHRASE_RES = [re.compile(p, re.I) for p in TELL_PHRASES]
 NOTES_LABELS = [
     ("Image headline:", "Image headline"),
     ("Image subtext:", "Image subtext"),
-    ("Credit tags:", "Credit tags"),
 ]
 
 
@@ -194,6 +196,25 @@ def norm_words(text):
     return re.findall(r"[a-z0-9]+(?:'[a-z]+)?", text.lower().replace("\u2019", "'"))
 
 
+QUOTED_RE = re.compile(r'"[^"\n]{1,160}"|\u201c[^\u201d\n]{1,160}\u201d')
+
+
+def find_tells(text, allowed):
+    """Return (kind, text) for each writing tell in text. allowed is a list of lower case words to skip."""
+    low = text.lower()
+    hits = []
+    for w in TELL_WORDS:
+        if w in allowed:
+            continue
+        if re.search(r"(?<![A-Za-z])" + re.escape(w) + r"(?![A-Za-z])", low):
+            hits.append(("word", w))
+    for rx in TELL_PHRASE_RES:
+        m = rx.search(text)
+        if m and m.group(0).lower() not in allowed:
+            hits.append(("phrase", m.group(0)))
+    return hits
+
+
 def check_text_field(rep, ref, field, text, args, check_symbols=True):
     where = "[%s] %s" % (ref, field)
     if HOST_REFUSES in text.lower():
@@ -217,15 +238,15 @@ def check_text_field(rep, ref, field, text, args, check_symbols=True):
             if phrase in low:
                 rep.fail(where, "engagement call to action: %r" % phrase)
         low_allowed = [a.lower() for a in args.allow_tell]
-        for w in TELL_WORDS:
-            if w in low_allowed:
-                continue
-            if re.search(r"(?<![A-Za-z])" + re.escape(w) + r"(?![A-Za-z])", low):
-                rep.fail(where, "writing tell, word: %r" % w)
-        for rx in TELL_PHRASE_RES:
-            m = rx.search(text)
-            if m and m.group(0).lower() not in low_allowed:
-                rep.fail(where, "writing tell, phrase: %r" % m.group(0))
+        # A banned word inside quotation marks is allowed where it is the subject of the advice,
+        # such as "skip platitudes such as 'revolutionary'". It warns, so the word is read.
+        masked = QUOTED_RE.sub(lambda m: " " * len(m.group(0)), text)
+        hard = find_tells(masked, low_allowed)
+        for kind, t in hard:
+            rep.fail(where, "writing tell, %s: %r" % (kind, t))
+        for kind, t in find_tells(text, low_allowed):
+            if (kind, t) not in set(hard):
+                rep.warn(where, "quoted writing tell, %s: %r. Allowed only where the quoted word is the subject of the advice." % (kind, t))
         for f in args.forbid:
             if re.search(r"\b" + re.escape(f) + r"\b", text, re.I):
                 rep.fail(where, "forbidden word or name: %r" % f)
@@ -273,25 +294,10 @@ def check_body(rep, ref, body, args):
             rep.warn(where, "sentence of %d words. A sentence of %d words or more is hard to follow: %s" % (n, SENTENCE_WARN_WORDS, unit))
 
 
-def parse_credit_tags(notes):
-    """Return the entries after the Credit tags label: a list of (name, address, status) or None when malformed."""
-    i = notes.find("Credit tags:")
-    if i < 0:
-        return None
-    tail = notes[i + len("Credit tags:"):].strip()
-    entries = []
-    for part in [p.strip() for p in tail.split(";") if p.strip()]:
-        bits = [b.strip() for b in part.split(",")]
-        if len(bits) != 3:
-            return None
-        entries.append(tuple(bits))
-    return entries
-
-
 def check_notes(rep, ref, notes, args):
     where = "[%s] notes" % ref
     if notes is None or not str(notes).strip():
-        rep.fail(where, "notes is empty. It must hold the image headline, the image subtext, and the credit tags.")
+        rep.fail(where, "notes is empty. It must hold the image headline and the image subtext.")
         return
     last = -1
     for label, name in NOTES_LABELS:
@@ -299,27 +305,25 @@ def check_notes(rep, ref, notes, args):
         if i < 0:
             rep.fail(where, "missing %s (write %r)" % (name, label))
         elif i < last:
-            rep.fail(where, "%s is out of order. The order is Image headline, Image subtext, Credit tags." % name)
+            rep.fail(where, "%s is out of order. The order is Image headline, Image subtext." % name)
         else:
             last = i
     for gone in ("Hook 2:", "Hook 3:", "Share text:"):
         if gone in notes:
             rep.fail(where, "notes holds %r. A showcase post has no alternate hooks and no share text." % gone)
     if "Credit tags:" in notes:
-        entries = parse_credit_tags(notes)
-        if entries is None:
-            rep.fail(where, "Credit tags is not a list of entries written as name, address or none, confirmed or unconfirmed, split by semicolons")
-        else:
-            for name, addr, status in entries:
-                if status not in ("confirmed", "unconfirmed"):
-                    rep.fail(where, "credit tag %r has status %r. Write confirmed or unconfirmed." % (name, status))
-                if status == "confirmed" and addr.lower() == "none":
-                    rep.fail(where, "credit tag %r is confirmed but has no LinkedIn address" % name)
+        rep.fail(where, "notes holds 'Credit tags:'. The skill no longer tags the source or the author. Drop the entry.")
 
 
-TAG_RE = re.compile(r"@[A-Za-z0-9_]+(?:[-.][A-Za-z0-9_]+)*")
+MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
+CREDIT_END_RE = re.compile(r"\(updated (?:%s) \d{4}\)\.$" % MONTHS)
+CREDIT_PARTS_RE = re.compile(r'^Credit: (?P<source>.+?), with thanks to (?P<authors>.+?) for ["“]')
 LINK_RE = re.compile(r"https?://|www\.|\b[a-z0-9-]+\.(?:com|org|net|io|co|ai|edu|gov)\b", re.I)
-LEAD_RE = re.compile(r"^(An?|The|One)\b[^.\n]{0,60}\bfrom\b", re.I)
+LEAD_RE = re.compile(r"^(An?|The)\s+(?:[A-Za-z-]+\s+){1,3}from\s+.+, summarized here\.$")
+REVIEW_RE = re.compile(
+    r"\b(?:the|this) (?:authors?|article|writers?|piece|guide|essay|post|source|report|study) "
+    r"(?:says|argues|writes|notes|claims|explains|finds|found|states|suggests|recommends|shows|points out|warns|believes|makes the case)\b"
+    r"|\baccording to the (?:authors?|article|source)\b", re.I)
 
 
 def norm_text(t):
@@ -330,9 +334,26 @@ def split_blocks(body):
     return [b for b in re.split(r"\n\s*\n", norm_text(body)) if b.strip()]
 
 
+def core_blocks(body, cta):
+    """The blocks a batch check compares: Hook, Commentary, and Key Points. The Curated From line, the
+    Credit, and the Call to Action are the same shape in every post, so they are left out."""
+    text = norm_text(body)
+    c = norm_text(cta or "")
+    if c and text.endswith(c):
+        text = text[: len(text) - len(c)]
+    blocks = split_blocks(text)
+    if blocks and blocks[-1].startswith("Credit: "):
+        blocks = blocks[:-1]
+    if len(blocks) > 1 and LEAD_RE.match(blocks[1]):
+        blocks = blocks[:1] + blocks[2:]
+    return blocks
+
+
 def check_showcase(rep, ref, body, notes, args):
     """The six elements, in order, and the rules that belong to a showcase post."""
     where = "[%s] body" % ref
+    if "@" in body:
+        rep.fail(where, "the body holds an @ sign. The skill does not tag the source or the author, so no @ appears anywhere in the body.")
     cta = norm_text(args.cta or "")
     if not cta:
         rep.fail(where, "no Call to Action text was given. Pass --cta-file with the text from the Content Profile.")
@@ -368,9 +389,11 @@ def check_showcase(rep, ref, body, notes, args):
         if "\n" in hook:
             rep.fail(where, "the Hook must be one line")
         if not LEAD_RE.match(cur) or "\n" in cur:
-            rep.fail(where, "the second block must be the Curated From line, one sentence such as 'An article from SOURCE compares ...'")
+            rep.fail(where, "the second block must be the Curated From line, one short line in the form 'An article from SOURCE, summarized here.' (or 'A guide from', 'An essay from')")
         if not commentary:
             rep.fail(where, "the Commentary is missing")
+        elif len(commentary) != 3:
+            rep.warn(where, "the Commentary holds %d paragraphs. Write three short ones: the strongest concrete detail, the idea, then the method or order." % len(commentary))
         for c in commentary:
             if all(l.strip() and l.strip()[0] in LIST_SYMBOLS for l in c.split("\n")):
                 rep.fail(where, "a list block sits where the Commentary should be. Key Points come after the Commentary.")
@@ -379,21 +402,30 @@ def check_showcase(rep, ref, body, notes, args):
         else:
             if "with thanks to" not in credit:
                 rep.fail(where, "the Credit must name the authors with 'with thanks to'")
-            if '"' not in credit and "\u201c" not in credit:
+            if '"' not in credit and "“" not in credit:
                 rep.fail(where, "the Credit must name the article title in quotation marks")
             if "(updated " not in credit:
                 rep.fail(where, "the Credit must give the date of the article as '(updated MONTH YEAR)'")
-            tags = TAG_RE.findall(credit)
-            if not tags:
-                rep.fail(where, "the Credit holds no @tag. Tag the source and each author.")
-            entries = parse_credit_tags(notes or "") or []
-            names = {e[0].lstrip("@").lower() for e in entries}
-            for t in tags:
-                if t.lstrip("@").lower() not in names:
-                    rep.fail("[%s] notes" % ref, "the tag %s in the Credit has no entry in Credit tags" % t)
-            for n in names:
-                if n not in {t.lstrip("@").lower() for t in tags}:
-                    rep.fail("[%s] notes" % ref, "Credit tags lists %r but the Credit does not tag it" % n)
+            elif not CREDIT_END_RE.search(credit.strip()):
+                rep.fail(where, "the Credit must end with '(updated MONTH YEAR).' It carries no tag and no sentence after it.")
+            # Voice: a standalone digest. The source is named in Curated From and the Credit only,
+            # and the author is named in the Credit only.
+            parts = CREDIT_PARTS_RE.match(credit)
+            voice = [hook] + commentary + ([] if j < 2 else blocks[j:-1])
+            vtext = "\n".join(voice)
+            if parts:
+                source = parts.group("source").strip()
+                if source and re.search(r"(?<!\w)" + re.escape(source) + r"(?!\w)", vtext, re.I):
+                    rep.warn(where, "the source %r is named outside Curated From and the Credit. Name it in those two places only." % source)
+                for name in re.split(r"\s*,\s*(?:and\s+)?|\s+and\s+|\s*&\s*", parts.group("authors")):
+                    name = name.strip()
+                    if len(name.split()) < 2 or name.lower().startswith("the ") or source.lower() in name.lower():
+                        continue
+                    if re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", vtext, re.I):
+                        rep.warn(where, "the author %r is named outside the Credit. Name the author once, in the Credit." % name)
+            m = REVIEW_RE.search(vtext)
+            if m:
+                rep.warn(where, "review voice: %r. State the idea directly. The post is a digest and not a review of the source." % m.group(0))
     # rules for the whole body, the Call to Action text excluded
     if LINK_RE.search(rest):
         rep.fail(where, "the body holds a link or a web address: %r. A showcase post carries no link of any kind." % LINK_RE.search(rest).group(0))
@@ -401,16 +433,6 @@ def check_showcase(rep, ref, body, notes, args):
         rep.fail(where, "the body holds link markup")
     if LINK_RE.search(cta):
         rep.fail(where, "the Call to Action text holds a link. The Call to Action is plain text.")
-    # an @ may appear only inside the Credit block
-    bl = split_blocks(rest)
-    for b in bl[:-1] if bl else []:
-        if "@" in b:
-            rep.fail(where, "an @ sign sits outside the Credit block")
-            break
-    if bl and not bl[-1].startswith("Credit: ") and "@" in bl[-1]:
-        rep.fail(where, "an @ sign sits outside the Credit block")
-    if "@" in cta:
-        rep.fail(where, "the Call to Action text holds an @ sign")
     return rest
 
 
@@ -432,18 +454,31 @@ def check_media_code(rep, ref, code):
         rep.fail(where, "contains @import. The host refuses any post that carries that token. Load fonts with a link tag.")
     if "%" in re.sub(r"[0-9.]+%", "", code):
         rep.warn(where, "contains a percent sign that is not a CSS percentage. Check for a leftover template marker.")
+    link = re.search(r'<link[^>]+href="([^"]+)"', code)
+    heading = re.search(r"h1\{[^}]*font-weight:(\d+)", code)
+    if link and heading:
+        seg = re.search(r"wght@([^&\"]+)", link.group(1))
+        if seg:
+            nums = [int(n) for n in re.findall(r"(?<!\d)([1-9]00)(?!\d)", seg.group(1))]
+            loaded = set(range(min(nums), max(nums) + 1, 100)) if ".." in seg.group(1) and nums else set(nums)
+            if loaded and int(heading.group(1)) not in loaded:
+                rep.warn(where, "the heading weight %s is not a weight the font link loads (%s). The browser will fake the weight." % (
+                    heading.group(1), ", ".join(str(n) for n in sorted(loaded))))
 
 
-def check_batch(rep, items):
-    """Warn where posts in one batch repeat each other: a long shared run, the same opening, the same closing."""
+def check_batch(rep, items, cta=""):
+    """Warn where posts in one batch repeat each other: a long shared run, the same opening, the same closing.
+    The Curated From line, the Credit, and the Call to Action have one shape in every post, so they are exempt."""
     posts = []
     for i, it in enumerate(items):
         if isinstance(it, dict) and isinstance(it.get("body"), str) and it["body"].strip():
             ref = it.get("item_ref") if isinstance(it.get("item_ref"), str) else "item %d" % (i + 1)
-            posts.append((ref, it["body"]))
+            blocks = core_blocks(it["body"], cta)
+            if blocks:
+                posts.append((ref, blocks))
     grams = []
-    for ref, body in posts:
-        w = norm_words(body)
+    for ref, blocks in posts:
+        w = norm_words("\n".join(blocks))
         grams.append({tuple(w[k:k + OVERLAP_RUN]) for k in range(len(w) - OVERLAP_RUN + 1)})
     for a in range(len(posts)):
         for b in range(a + 1, len(posts)):
@@ -452,10 +487,10 @@ def check_batch(rep, items):
                 sample = " ".join(sorted(shared)[0])
                 rep.warn("batch", "posts %s and %s share a run of %d or more words (%d overlapping runs), for example: %r" % (
                     posts[a][0], posts[b][0], OVERLAP_RUN, len(shared), sample))
-    for label, pick in (("open", first_line), ("close", last_line)):
+    for label, pick in (("open", lambda bl: bl[0].split("\n")[0]), ("close", lambda bl: bl[-1].split("\n")[-1])):
         groups = {}
-        for ref, body in posts:
-            key = " ".join(norm_words(pick(body))[:LEAD_WORDS])
+        for ref, blocks in posts:
+            key = " ".join(norm_words(pick(blocks))[:LEAD_WORDS])
             if key:
                 groups.setdefault(key, []).append(ref)
         for key, refs in groups.items():
@@ -522,8 +557,6 @@ def validate(raw_bytes, text, args):
         return rep
     if len(items) > args.max_items:
         rep.fail("envelope", "items holds %d, over the %d item limit of the host" % (len(items), args.max_items))
-    if len(items) != 1:
-        rep.fail("envelope", "items holds %d. A run makes one post from one article." % len(items))
     ic = doc.get("item_count")
     if isinstance(ic, int) and ic != len(items):
         rep.fail("envelope", "item_count is %d but items holds %d" % (ic, len(items)))
@@ -555,6 +588,8 @@ def validate(raw_bytes, text, args):
             if key in titles:
                 rep.fail("[%s] title" % ref, "title repeats item %d. A duplicate title refuses the whole file." % titles[key])
             titles[key] = i + 1
+            if key in {t.strip().casefold() for t in getattr(args, "existing_titles", [])}:
+                rep.fail("[%s] title" % ref, "title already exists on the property. A duplicate title refuses the whole file.")
             if len(title.split()) < 3:
                 rep.warn("[%s] title" % ref, "title is very short. It must tell this post from the other %d." % (len(items) - 1))
             check_text_field(rep, ref, "title", title, args)
@@ -594,7 +629,7 @@ def validate(raw_bytes, text, args):
             rep.fail("[%s] media_source_code" % ref, "must be a string")
         else:
             check_media_code(rep, ref, code)
-    check_batch(rep, items)
+    check_batch(rep, items, args.cta)
     return rep
 
 
@@ -607,7 +642,9 @@ def main(argv=None):
     ap.add_argument("--forbid", action="append", default=["interviewer"])
     ap.add_argument("--max-items", type=int, default=MAX_ITEMS)
     ap.add_argument("--max-bytes", type=int, default=MAX_BYTES)
+    ap.add_argument("--existing-titles", dest="existing_titles_file", default=None)
     args = ap.parse_args(argv)
+    args.existing_titles = []
     try:
         raw = open(args.file, "rb").read()
         text = raw.decode("utf-8")
@@ -619,6 +656,12 @@ def main(argv=None):
     except (OSError, UnicodeDecodeError) as e:
         print("FAIL file: cannot read the Call to Action file as UTF-8: %s" % e)
         return 2
+    if args.existing_titles_file:
+        try:
+            args.existing_titles = [l for l in open(args.existing_titles_file, "rb").read().decode("utf-8").splitlines() if l.strip()]
+        except (OSError, UnicodeDecodeError) as e:
+            print("FAIL file: cannot read the existing titles file as UTF-8: %s" % e)
+            return 2
     rep = validate(raw, text, args)
     for where, msg in rep.fails:
         print("FAIL %s: %s" % (where, msg))
