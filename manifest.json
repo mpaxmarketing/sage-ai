@@ -41,11 +41,11 @@
     {
       "type": "skill",
       "name": "Sage_AI Developer",
-      "version": "1",
-      "date": "2026-12-16",
+      "version": "2",
+      "date": "2026-12-17",
       "path": "skills/sage-ai-developer",
       "package": "skills/sage-ai-developer/sage-ai-developer.zip",
-      "notes": "First release. The rules for a software development mission, where a Product Owner builds software with a coding agent such as Claude Code or Codex: the split of work, the instruction to the agent, the report, the rules file, the deploy, credentials, and walk habits. Two reference files hold lessons for shared web hosting and for phpMyAdmin, read only when the Product Meta names that stack. The skill states its own version in its first line, and the System Context checks it against this manifest at the start of every software development mission. A script prints the byte size and SHA-256 of a file."
+      "notes": "First release. The rules for a software development mission, where a Product Owner builds software with a coding agent such as Claude Code or Codex: the split of work, the instruction to the agent, the report, the rules file, the deploy, credentials, and walk habits. Two reference files hold lessons for shared web hosting and for phpMyAdmin, read only when the Product Meta names that stack. The skill states its own version in its first line, and the System Context checks it against this manifest at the start of every software development mission. A script prints the byte size and SHA-256 of a file. Second release. The agent report goes to the folder the Product Meta names, which may sit outside the repository, and the skill asks for the folder when the Product Meta is silent. The Product Meta also holds the walk report folder and file name pattern, and the working copy with its docs and reports folders. The shared hosting lessons gain a Content-Security-Policy lesson. The Deploy section uploads an include before the page that calls it, and the message that carries each deploy instruction carries the approval mode reminder. An instruction lists any design choice the Product Owner has not confirmed."
     },
     {
       "type": "stub",

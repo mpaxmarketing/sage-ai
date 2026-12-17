@@ -6,9 +6,9 @@ license: MIT
 
 # Sage_AI Developer
 
-Skill version 1, 2026-12-16.
+Skill version 2, 2026-12-17.
 
-When you read this skill, say so in one line before anything else: Sage_AI Developer skill, version 1, 2026-12-16. That line is how the Product Owner and the System Context see which version is installed.
+When you read this skill, say so in one line before anything else: Sage_AI Developer skill, version 2, 2026-12-17. That line is how the Product Owner and the System Context see which version is installed.
 
 This skill holds the rules for a software development mission, which is any mission where the Product Owner builds software with a coding agent. The System Context holds the rules that apply to every kind of work. The Product Meta holds the facts and overrides for one product. This skill sits between them and holds the rules for one kind of work.
 
@@ -39,15 +39,16 @@ Where the Product Owner builds with a coding agent, such as Claude Code or Codex
 - Every instruction ends with a report line. The Read the Report section says what the line asks for.
 - A file handed to the agent carries its byte size and SHA-256, and the agent checks both before it writes. Run scripts/file_hash.py to get both.
 - An instruction that names new code takes the name from the repository's convention. Read the convention first, or leave the naming to the agent and say so.
+- Where Sage_AI makes a design choice that the Product Owner has not confirmed, the instruction lists it, and the review of the build report asks for the confirmation.
 - A functional test goes in the instruction. The agent runs the test before it reports. The agent wrote the code, so its tests are not independent. The Product Owner confirms behavior in a walk.
 
 ## Read the Report
 
-- The agent writes its full report to a file in the repository and names the file in its last line. The Product Meta sets the folder and the file naming.
+- The agent writes its full report to a file in the folder the Product Meta names, which may sit outside the repository, and names the file in its last line. The Product Meta sets the folder and the file naming. Where the Product Meta does not name the folder, ask for it once. Do not guess.
 - Work from the file, never from the closing summary. A summary without the file attached is incomplete input. Ask for the file.
 - A report quotes command output from a capture, never a rebuild.
 - Check the report against the specification. Confirm what passed, name anything that does not match, and write the next instruction.
-- Saved in the repository, the reports become a permanent record of every build mission.
+- Kept in the folder the Product Meta names, the reports become a permanent record of every build mission.
 
 ## The Rules File
 
@@ -59,10 +60,12 @@ Where the Product Owner builds with a coding agent, such as Claude Code or Codex
 - The agent runs every deploy, in two instructions. The first runs the dry run and reports it. The Product Owner reviews it. The second names the commit and runs the live deploy only after that review.
 - The live deploy instruction requires the agent to confirm that HEAD is the named commit and that the working tree is clean before it runs. Where the deploy script uploads the working tree as it stands, those two checks tie the run to the tree the dry run reviewed.
 - Before every dry run and every live deploy, the Product Owner sets the agent to a mode that asks for approval at each step. The approval belongs to the Product Owner at the prompt and not to a mode that guesses. Leaving plan mode turns auto mode back on, so the Product Owner switches the mode each time, immediately before the run. A missed switch costs a round trip.
+- The message that carries each dry run or live deploy instruction says in its first line to switch the agent to the approval mode before running it. The reminder sits at the point of use and not only in this section.
 - A pass tag marks a deploy that is live and checked. It is annotated, and its message states what was verified and how. It is created in the deploy instruction after the live run and the final full dry run, on the commit that was deployed, and it is pushed with main in one command, git push --atomic origin main followed by the tag. A tag that has been pushed is never moved or deleted. The Product Meta names how a tag is named.
 - A build instruction may say do not push. The commit then stays local until the deploy instruction that follows it. That instruction pushes main, with its tag, after the live run. Any other instruction that makes a commit pushes it in the same instruction.
 - A deploy never deletes files from the server.
 - A deploy script should carry guards. It refuses to run outside the product's working copy, refuses to run with another product's credential file, and refuses to run when a directory listing fails or returns lines it cannot read.
+- Where a page calls a function that only a changed include defines, the include is uploaded first and the page second. A deploy script that lists changed files in path order can list the page first, so the live deploy instruction names the order and runs one restricted upload per file.
 
 ## Credentials and Secrets
 
@@ -82,6 +85,7 @@ The System Context holds the walk itself: the numbered format, the control step,
 - A walk step that fills a form is written against a capture of the form. The values are handed over in the order the form shows its fields, each under the label the form uses.
 - The walk steps and the execution run in two windows tiled side by side. A walk is checked against the brief's steps before it is delivered.
 - A walk step that filters git by date names an explicit time, such as --after=2026-10-19T00:00:00. Without a time, git uses the current time of day and returns commits from the edge dates.
+- The name and the folder of the walk report are set from the Product Meta before the walk report is delivered. The Product Owner saves the walk report by hand, so the name has to be right when it arrives.
 
 ## Stack Lessons
 
@@ -90,7 +94,8 @@ Read references/host-lessons.md when the Product Meta says the product runs on s
 ## What the Product Meta Holds
 
 - The rules file name and the tag naming.
-- The report folder and the report file name.
+- The agent report folder and file name, and the walk report folder and file name pattern.
+- The working copy: its full path, each top level folder and what it holds, and the docs folder and the reports folder. Where the Product Meta does not give them, ask once and propose adding them to the next Product Meta file.
 - The secret variable names and the column that holds a live secret.
 - The database name and PS3 facts such as the cron minute.
 - The documents to read, the stack, the pins, and the terminology.
