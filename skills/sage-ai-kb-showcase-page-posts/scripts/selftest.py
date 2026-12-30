@@ -140,11 +140,11 @@ case("no first person voice", "no first person", level="warn")(
 
 # ---- Links
 case("a web address in the Commentary", "link or a web address")(sub("A simple fixture", "See https://example.org. A simple fixture"))
-case("a bare domain in the Commentary", "link or a web address")(sub("A simple fixture", "See dirksinstruments.com. A simple fixture"))
+case("a bare domain in the Commentary", "link or a web address")(sub("A simple fixture", "See example.com. A simple fixture"))
 case("link markup in the Commentary", "link")(sub("A simple fixture", "[here](x) A simple fixture"))
 case("a link in the Call to Action text", "Call to Action text holds a link",
-     extra={"cta": CTA + " Visit dirksinstruments.com."})(
-    lambda d: body(d, BODY + " Visit dirksinstruments.com."))
+     extra={"cta": CTA + " Visit example.com."})(
+    lambda d: body(d, BODY + " Visit example.com."))
 
 # ---- Style rules
 case("an em dash", "em dash")(sub("The parts are", "The parts " + chr(0x2014) + " are"))
@@ -158,8 +158,8 @@ case("a banned word outside quotation marks", "writing tell, word")(
     sub("→ Price the hours, not the parts.", "→ Skip revolutionary ideas and price the hours."))
 case("a banned word in quotation marks is the subject of the advice", "quoted writing tell", level="warn")(
     sub("→ Price the hours, not the parts.", '→ Skip platitudes such as "revolutionary" and price the hours.'))
-case("a name to keep out", "forbidden", extra={"forbid": ["interviewer", "Dirks Instruments"]})(
-    sub("A simple fixture", "Dirks Instruments says a simple fixture"))
+case("a name to keep out", "forbidden", extra={"forbid": ["interviewer", "Example Instruments"]})(
+    sub("A simple fixture", "Example Instruments says a simple fixture"))
 case("@import in the body", "@ sign")(sub("A simple fixture", "@import. A simple fixture"))
 case("a bracket template note", "double parentheses")(sub("A simple fixture", "((note)) A simple fixture"))
 case("a template variable left in", "template variable")(sub("A simple fixture", "%topic% A simple fixture"))
