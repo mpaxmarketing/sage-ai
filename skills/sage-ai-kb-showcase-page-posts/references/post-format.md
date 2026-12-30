@@ -1,47 +1,36 @@
 # Post format
 
-A showcase post is one standalone LinkedIn post made from one Knowledge Base article. It is plain text. The body holds six elements in this order, each as its own block with a blank line between blocks. The validator checks the order and the shape of each block. The body holds no @ sign anywhere.
+A showcase post is one field note in the Product Owner's own voice, made from one Knowledge Base article. It is plain text, written in the first person, with a blank line between blocks. The article and its commentary are the subject. The source the article came from is only the way in. The post is not a review of either. It should be worth reading on its own.
 
-The post is a digest and not a review. It states the ideas as direct statements, so the audience gets the key information and does not need the source. The source appears twice only: in the Curated From line and in the Credit. The author appears once, in the Credit.
+Write a clear narrative and not compressed notes. The body holds no @ sign and no link.
 
 ## Hook
 
-One block of one or two short sentences, on one line. The most surprising true detail from the article, said plainly. Up to about 180 characters.
+The first two short lines are what LinkedIn shows before the reader opens the post. They stop the scroll, they are true and concrete, and they set up the rest. Put the two lines in the first story paragraph with a single line break between them.
 
-## Curated From
+## Story
 
-One short line in this form:
+One or more short paragraphs. Start with what the Product Owner read or saw, in a few plain sentences. The first line is up to about 180 characters and is true and concrete, never a staged question. Then say what it got them thinking about. Name a person in full the first time. Follow the voice and personality file for the later mentions.
 
-An article from SOURCE, summarized here.
+## Lesson
 
-Use "A guide from" or "An essay from" where that is the kind of work. The line holds the source and nothing else. It does not say what the article covers and it does not name the author.
+One or two short paragraphs. The Product Owner's own take. A tension in the lesson is welcome and not required.
 
-Example: An article from FixturFab, summarized here.
+## Steps
 
-## Commentary
+A lead line, such as "Here's how to approach it.", then three to six lines, each starting with a library character. Each step carries its reason.
 
-Three short paragraphs, each of one to three sentences. They state the ideas directly, in new words, with the article's real numbers and cases. They add nothing the article does not hold.
+## Close
 
-1. Open with the strongest concrete detail, a story or a number.
-2. Then the idea.
-3. Then the method or the order, and where the other side holds.
-
-Do not write "the author says", "the article argues", or any phrase that reviews the source. Do not name the source or the author here.
-
-## Key Points
-
-The label "Key points:" in its own block. Then three to six list lines, each starting with a library character and a space. The prototype puts each line in its own block with a blank line between. Lines in one block also pass. Each line reads as a cliff note and stands alone. One key point can be the single action to take.
+Optional. One short block. Do not add a line that only explains what the reader already knows.
 
 ## Credit
 
-One block, in this form, and nothing after it:
+One block, just before the Call to Action:
 
-Credit: SOURCE, with thanks to AUTHORS for "ARTICLE TITLE" (updated MONTH YEAR).
+Credit: SOURCE, "ARTICLE TITLE" (updated MONTH YEAR), with thanks to NAMES for the spark.
 
-- SOURCE is the primary source. AUTHORS are the named authors. A byline of a team is written as the team. Where an article has a second source, or sits on a host that is not the author, name one source and the authors the Product Owner chooses.
-- The date is the date the article gives. Where it gives a published date and an updated date, use the updated date. Where the page gives no date, use the date the Product Owner supplies, or else the month and year the Knowledge Base article was last checked. The form stays (updated MONTH YEAR), with the month written in full.
-- The Credit carries no @ tag and no extra sentence. A note such as "the figures are the author's own" is not added.
-- The Credit is the only place that names the author.
+SOURCE is the name of the Knowledge Base library. ARTICLE TITLE is the Knowledge Base article. NAMES are the authors of the source the article drew on, never the Product Owner.
 
 ## Call to Action
 

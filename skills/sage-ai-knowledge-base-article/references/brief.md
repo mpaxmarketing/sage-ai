@@ -10,7 +10,7 @@ The KB Library Brief is the skill's profile. ProductSage builds it from the libr
 4. Click Copy brief.
 5. Paste it into the chat.
 
-A fresh copy is needed for each article. The brief lists the hubs, the authors, the sources, and the articles as they stand now, so the skill can be as accurate as possible. A brief copied earlier does not list what an import created since. The import then refuses a package that gives a profile for a slug the library already holds.
+A fresh copy is needed for each article. The brief lists the hubs, the authors, and the sources as they stand now, so the skill can be as accurate as possible. A brief copied earlier does not list what an import created since. The import then refuses a package that gives a profile for a slug the library already holds.
 
 If the menu labels do not match what the Product Owner sees, ask what they see and carry on from there. Do not guess.
 

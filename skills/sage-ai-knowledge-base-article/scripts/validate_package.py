@@ -116,7 +116,25 @@ def check_limits(rep, where, obj, tpl_keys):
             rep.fail("not-text", "%s.%s" % (where, k), "must be a string.")
 
 
-def validate(raw, brief, allow_long=False):
+def curator_line(body, url):
+    """True where the first paragraph under the first H2 links to the curator."""
+    blocks = [b.strip() for b in re.split(r"\n\s*\n|(?m:^(##[^\n]*)$)", body) if b and b.strip()]
+    for i, b in enumerate(blocks[:-1]):
+        if b.startswith("## "):
+            return ("](%s)" % url) in blocks[i + 1]
+    return False
+
+
+def curator_notes_line(body, url):
+    """True where the last H2 is Curator's notes and its first paragraph links to the curator."""
+    heads = list(re.finditer(r"(?m)^##(?!#)[ \t]*(.+?)[ \t]*$", body))
+    if not heads or heads[-1].group(1).replace("\u2019", "'").lower() != "curator's notes":
+        return False
+    after = [b.strip() for b in re.split(r"\n\s*\n", body[heads[-1].end():]) if b.strip()]
+    return bool(after) and ("](%s)" % url) in after[0]
+
+
+def validate(raw, brief, allow_long=False, curator_url=None, piece="collaboration", curator_slug=None):
     rep = Report()
     tpl = brief["article_template"]
 
@@ -237,6 +255,23 @@ def validate(raw, brief, allow_long=False):
             (rep.warn if allow_long else rep.fail)("body-length", "article.body",
                 "%d words, the brief asks for %d to %d%s." % (n, lo, hi, ". Allowed over the range for this run" if allow_long else ""))
 
+    if curator_url:
+        art = pkg.get("article")
+        body = art.get("body") if isinstance(art, dict) else None
+        if piece == "digest":
+            if not isinstance(body, str) or not curator_notes_line(body, curator_url):
+                rep.fail("curator-notes", "article.body", "the last section must be Curator's notes and its first paragraph must link to %s." % curator_url)
+        elif not isinstance(body, str) or not curator_line(body, curator_url):
+            rep.fail("curator-line", "article.body", "the first paragraph under the first H2 must link to %s." % curator_url)
+
+    if curator_slug:
+        listed = pkg.get("authors")
+        slugs = [r.get("slug") for r in listed if isinstance(r, dict)] if isinstance(listed, list) else []
+        if piece == "digest" and curator_slug in slugs:
+            rep.fail("curator-credit", "authors", "a digest credits the source authors only. Remove %s." % curator_slug)
+        if piece == "collaboration" and curator_slug not in slugs[1:]:
+            rep.fail("curator-credit", "authors", "a collaboration piece lists %s after the source author." % curator_slug)
+
     # credit
     tmap = {"sources": tpl["sources"], "authors": tpl["authors"]}
     regs = {"sources": {r["slug"]: r for r in brief["registries"]["sources"]},
@@ -313,6 +348,10 @@ def main(argv=None):
     ap.add_argument("brief")
     ap.add_argument("--allow-long", action="store_true",
                     help="a body over the length range is a warning, for a hub the brief lets run longer")
+    ap.add_argument("--curator-url", help="the curator's LinkedIn address, which the curator line must link to")
+    ap.add_argument("--piece", choices=("collaboration", "digest"), default="collaboration",
+                    help="collaboration: the curator is a second author. digest: source authors only, curator's notes apart")
+    ap.add_argument("--curator-slug", help="the curator's author slug, to check the authors list")
     a = ap.parse_args(argv)
     try:
         brief = kb_brief.read_brief(kb_brief.load(a.brief))
@@ -321,7 +360,7 @@ def main(argv=None):
         return 2
     with open(a.package, "rb") as f:
         raw = f.read()
-    rep = validate(raw, brief, a.allow_long)
+    rep = validate(raw, brief, a.allow_long, a.curator_url, a.piece, a.curator_slug)
     print(rep.text())
     return 1 if rep.failures else 0
 

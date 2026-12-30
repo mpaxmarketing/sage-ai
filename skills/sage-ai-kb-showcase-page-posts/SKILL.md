@@ -1,14 +1,14 @@
 ---
 name: sage-ai-kb-showcase-page-posts
-description: Use when a Product Owner wants LinkedIn showcase page posts, one or a batch, each a standalone digest of one Knowledge Base article. Delivers one validated ProductSage import file with the image cards inside. Also sets up the showcase content property in ProductSage.
+description: Use when a Product Owner wants LinkedIn showcase page posts from Knowledge Base articles, each a first person field note in their own voice. Drafts in the chat, then delivers one validated ProductSage import file with the image cards inside. Also sets up the showcase content property.
 license: MIT
 ---
 
 # Sage_AI KB Showcase Page Posts
 
-Skill version 2, 2026-12-14.
+Skill version 4, 2026-12-30.
 
-This skill turns Knowledge Base articles into standalone LinkedIn showcase page posts, one post for each article. A post has six elements in a fixed order: Hook, Curated From, Commentary, Key Points, Credit, and Call to Action. A post is a digest. It states the key ideas directly, so the audience gets what matters and does not feel they must read the source. The post carries no link to the Knowledge Base and no @ tag. It builds the page's own subscribers. The skill serves Growth Factor X.3.6 Content Foundation.
+This skill turns Knowledge Base articles into LinkedIn showcase page posts, one field note for each article, in the Product Owner's own first person voice. A post runs story, lesson, steps, an optional close, Credit, and Call to Action. It centers on the article and its commentary. The source behind the article is only the way in. The post carries no link and no @ tag. It builds the page's own subscribers. The skill serves Growth Factor X.3.6 Content Foundation.
 
 A run takes the articles the Product Owner provides, one or many, up to the host limit of 60, and makes one post for each. It delivers one file: a ProductSage import file for Import Content. The image card of each post sits inside its item, in media_source_code. There are no separate card files.
 
@@ -16,7 +16,7 @@ The skill holds no value that belongs to one Product Owner. Account, property, s
 
 ## What is in this skill
 
-- references/post-format.md holds the six elements and the Credit rules.
+- references/post-format.md holds the shape of a post and the Credit rule.
 - references/style-guide.md holds the voice, the style rules, and the character library.
 - references/writing-tells.md holds the machine writing tells to avoid.
 - references/import-format.md holds the envelope, the item, the notes format, and how the file is written.
@@ -26,6 +26,15 @@ The skill holds no value that belongs to one Product Owner. Account, property, s
 - scripts/build_import.py writes the import file. scripts/validate_import.py checks it. scripts/selftest.py tests both. fixtures/prototype.json is the approved prototype post.
 
 Read post-format.md, style-guide.md, writing-tells.md, and import-format.md before writing. Run each script as python3 -I scripts/NAME.py, and run the self test as python3 -I -B scripts/selftest.py.
+
+## The voice and personality file
+
+One Drive file, whose name ends in Voice_and_Personality.json, holds how the Product Owner sounds. It belongs to the Product Owner and never ships with a skill. It usually sits in the Product Meta folder.
+
+- Read it before drafting. Where there is none, create it at the end of the run from what this run showed, after approval.
+- At the end of a run, propose additions only where the run showed something new: a term, a phrasing, a tone, a point of view, or an edit the Product Owner made. Save only what they approve. Where nothing is new, say nothing about it.
+- Each entry holds the note and where it was seen.
+- Where the Drive connector cannot change the content of a file, rename the old file with a version suffix, such as _v2, and create the new one under the same name. Trash nothing.
 
 ## Steps
 
@@ -41,28 +50,23 @@ The manifest.json in the Sage_AI clone lists this skill with a version. If the m
 
 ### 3. Take the articles
 
-The article text must be supplied. A fetch of a web page often returns an outline and not the text, so a fetched page is not accepted as the source of the post. Take the text from the published Knowledge Base articles, pasted, attached, exported, or taken from the article package of the Knowledge Base Article skill. Read all of each.
+The article text must be supplied: pasted, attached, exported, or taken from the article package of the Knowledge Base Article skill. A fetched web page is not accepted as the source of the post. Read all of each.
 
-Which articles to write: the articles the Product Owner provides. The run is one batch with one post for each of them, and one import file. Do not add articles the Product Owner did not provide. Check each against the titles already on the property: get the titles from the Content Pipeline in ProductSage, or ask the Product Owner for them, and save them as a text file with one title per line. Pass the file to the validator with --existing-titles. A duplicate title refuses the whole file. Say which articles are in the run and which were left out, and why.
+Which articles to write: the articles the Product Owner provides. Do not add others. Check each title against the titles already on the property, saved one per line, and pass the file to the validator with --existing-titles.
 
 ### 4. Gather the Credit data
 
-For each article the Credit needs four things: the source, the authors, the original title, and the date. Read them from the source page behind the article's citation URL, for the byline, the title, and the date only. The page is not the source of the post. Use an author field in the articles export where one exists. Do not match authors to articles by date.
-
-- A page that shows no date: ask the Product Owner for the date. Where they give none, use the month and year the Knowledge Base article was last checked, and say so. The Credit always reads (updated MONTH YEAR).
-- A title that cannot be read from the page: take it from the Knowledge Base article, and say so.
-- An article with a second source, or a page that is a host and not the author (a newsletter with a guest post): the Credit names one source and one set of authors. Name the primary source and the author the Product Owner chooses. Ask once if the profile does not say.
-- An article with no date from the Product Owner yet, or an author not confirmed, is not written. List it, say what it needs, and carry on with the rest.
-
-Ask for every gap in one message, and do not wait on it where the run is unattended.
+The Credit needs the library name, the article title, the month and year the article was updated, and the names of the source authors. Take them from the article package. A curator listed as a second author is not thanked, because the post is theirs.
 
 ### 5. Set the scope
 
 Ask once for names to keep out, take any the profile already holds, and save new ones. Pass every name to the validator with --forbid.
 
-### 6. Write each post
+### 6. Draft each post in the chat
 
-Write the six elements as in references/post-format.md and references/style-guide.md. Use only what the article holds. Do not invent a number, a case, or a name. The voice is a standalone digest. State the ideas directly. Do not write "the author says" or "the article argues". Name the source in the Curated From line and the Credit only, and name the author in the Credit only. Write a title that is specific to this post, and different from every other title in the run. Write the image headline and the image subtext.
+The hook and the image may already be settled. The Knowledge Base Article skill saves a file ending _pitch.json beside each used candidate in Drive. Look for one for each article. Where there is one, open the post with its hook and use its image headline and subtext. Say that you did, and do not ask again. The Product Owner may still sharpen the hook. Where there is none, offer three hooks and name your favorite, then propose the image and settle it briefly.
+
+Read the voice and personality file first (below). Write the draft as in references/post-format.md and references/style-guide.md and show it in the chat, before any file is built. Keep it short enough to hear. Ask what they would change, one question at a time, and work the draft until they are content. Their wording wins. Ask for no more once they approve.
 
 ### 7. Build the file
 
@@ -78,7 +82,7 @@ Do not type JSON by hand. Do not edit the file by hand to clear a failure.
 
 Pass --forbid for each name to keep out, and --allow-tell for a word the profile allows. Read the report. Every FAIL line is a rule the file breaks. Fix the spec, rebuild, and validate again until there is no failure. Read each WARN and fix it unless the post is better with it. A banned word inside quotation marks, where it is the subject of the advice, warns and does not fail.
 
-Then review by eye. No script checks that a post is true to its article. Read each post beside its article and check every claim and number. Review the structural tells in references/writing-tells.md. Check that no post has a link or an @, and that every Call to Action is the profile text.
+Then review by eye. No script checks that a post is true to its article. Read each post beside its article and the approved draft and check every claim and number. Review the structural tells in references/writing-tells.md. Check that no post has a link or an @, and that every Call to Action is the profile text.
 
 ### 9. Deliver
 

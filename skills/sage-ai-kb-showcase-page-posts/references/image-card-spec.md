@@ -42,6 +42,10 @@ Where the Product Owner has no brand development document, choose restrained val
 
 Each post makes one card. scripts/build_import.py builds it from the skeleton below, with the brand slots from the Content Profile Showcase section and the image headline and subtext from the post. Where the Product Owner wants a more designed card, change the layout and keep the slots. The notes hold the image headline and subtext only. There are no points, no credit tags, and no share text.
 
+## The image delivers the hook
+
+The headline and subtext carry the hook, matching it closely or as a variant, so the image stops the scroll for the same reason the first lines do. This is direction and not a rule.
+
 ## One layout concept per card
 
 A card may have a layout concept invented from the topic of its post. The default skeleton is enough for a showcase post. The headline and subtext still come from the image text. Examples that worked: a checkbox swap for a post about work that finally got done. A giant ghost numeral for a post about a team of two. A three icon loop for a post about a cycle. A size contrast treatment for a post about small and big. Build the concept from CSS shapes and type. Keep the HTML compact, because the cards drive the file size.

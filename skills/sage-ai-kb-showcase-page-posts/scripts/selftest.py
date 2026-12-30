@@ -34,14 +34,13 @@ TITLE = DOC["items"][0]["title"]
 POST2 = copy.deepcopy(SPEC["post"])
 POST2.update(
     title="A supplier audit and the repeat findings",
-    hook="A supplier audit found 12 open corrective actions after one quarter. Nine were repeats.",
-    commentary=[
-        "The audit team logged each open item on a shared tracker. By the third week the tracker held more repeats than new findings.",
-        "Repeats pointed to the same root cause. Two shifts used different setup sheets for the same machine, and neither sheet matched the drawing.",
-        "Closing the gap took one change. The plant kept a single controlled setup sheet and retired every other copy.",
-    ],
-    key_points=["Count repeats before you count findings.", "One controlled document beats two good ones.",
-                "Retire old copies the day the new one ships."],
+    story=["A supplier audit found 12 open corrective actions after one quarter. Nine were repeats.",
+           "My notes from the case show one root cause. Two shifts used different setup sheets for the same machine."],
+    lesson="I would count repeats first. They show where the system is broken.",
+    steps_lead="This is where to start.",
+    steps=["Count repeats before you count findings.", "One controlled document beats two good ones.",
+           "Retire old copies the day the new one ships."],
+    close="One controlled sheet closed the gap at that plant.",
     image_headline="Nine of twelve were repeats", image_subtext="What a supplier audit really found",
     headline_emphasis="repeats")
 POST2["credit"] = dict(SPEC["post"]["credit"], article_title="Supplier Audit Notes", updated="January 2026")
@@ -104,57 +103,40 @@ case("the Call to Action is missing", "does not end with the Call to Action")(
 case("the Call to Action text was changed", "does not end with the Call to Action")(
     sub("We take on", "They take on"))
 case("the Call to Action shares a block with the Credit", "own block")(
-    sub("2026).\n\nNeed", "2026).\nNeed"))
+    sub("for the spark.\n\nNeed", "for the spark.\nNeed"))
 case("the Credit comes after the Call to Action", "does not end with the Call to Action")(
     lambda d: body(d, BODY[: BODY.index("Credit:")] + CTA + "\n\n" + BODY[BODY.index("Credit:"): BODY.index("Need an outside")].rstrip()))
-case("the Curated From line is missing", "Curated From")(
-    sub("An article from FixturFab, summarized here.\n\n", ""))
-case("the Curated From line has the review form", "Curated From")(
-    sub("An article from FixturFab, summarized here.", "An article from FixturFab compares the cost of DIY test fixtures versus custom-built."))
-case("the Curated From line runs two sentences", "Curated From")(
-    sub("summarized here.", "summarized here. It is worth a read."))
-case("the Commentary is missing", "Commentary is missing")(
-    lambda d: body(d, "\n\n".join(BODY.split("\n\n")[:2] + BODY.split("\n\n")[5:])))
-case("the Key points label is missing", "Key Points are missing")(sub("Key points:\n\n", ""))
+case("the old Curated From line", "old shape")(
+    sub("I read a guide", "An article from FixturFab, summarized here.\n\nI read a guide"))
+case("the old Key points label", "old shape")(sub("Here is how to approach it.", "Key points:"))
+case("the story and lesson are missing", "story, the lesson")(
+    lambda d: body(d, BODY[BODY.index("Here is how"):]))
 case("the Credit is missing", "Credit block is missing")(
     lambda d: body(d, BODY[: BODY.index("Credit:")] + CTA))
-case("the Hook runs over two lines", "Hook must be one line")(
-    sub("The parts are the small number.", "\nThe parts are the small number."))
-case("two Key Points only", "Key Points hold 2")(
-    lambda d: body(d, "\n\n".join(p for p in BODY.split("\n\n") if not p.startswith(("→ Warning", "→ Buying", "→ Before")))))
-case("seven Key Points", "Key Points hold 7")(
-    sub("Credit:", "→ One more point.\n\n→ Another point.\n\nCredit:"))
-case("a Key Point starts with a hyphen", "Key Points are missing")(sub("→ Price the hours", "- Price the hours"))
+case("the steps are missing", "steps are missing")(
+    lambda d: body(d, "\n\n".join(x for x in BODY.split("\n\n") if not x.startswith("\u2192"))))
+case("two steps only", "steps hold 2")(
+    lambda d: body(d, "\n\n".join(x for x in BODY.split("\n\n") if not x.startswith(("\u2192 Warning", "\u2192 Buying", "\u2192 Before")))))
+case("seven steps", "steps hold 7")(
+    sub("\n\nBuilding still makes sense", "\n\n\u2192 One more point.\n\n\u2192 Another point.\n\nBuilding still makes sense"))
 case("the original prototype with hyphen markers", "hyphen")(
-    lambda d: body(d, BODY.replace("→ ", "- ")))
-case("a Key Point starts with a number", "Key Points are missing")(sub("→ Price the hours", "1. Price the hours"))
-case("a Key Point starts with a bullet dot", "not in the character library")(sub("→ Price the hours", "• Price the hours"))
+    lambda d: body(d, BODY.replace("\u2192 ", "- ")))
+case("a step starts with a bullet dot", "not in the character library")(sub("\u2192 Price the hours", "\u2022 Price the hours"))
 
 # ---- Credit and the retired tags
-case("the Credit has no thanks line", "with thanks to")(sub("with thanks to the FixturFab Team", "by the FixturFab Team"))
-case("the Credit has no quoted title", "quotation marks")(sub('"Test Fixture: Build vs. Buy Decision Guide"', "the guide"))
-case("the Credit has no date", "(updated")(sub("(updated February 2026)", "(February 2026)"))
-case("the Credit date is not a full month", "must end with")(sub("(updated February 2026)", "(updated Feb 2026)"))
-case("a sentence follows the Credit", "must end with")(
-    sub("(updated February 2026).", "(updated February 2026). The figures above are the author's own."))
-case("a tag follows the Credit", "@ sign")(sub("(updated February 2026).", "(updated February 2026). @FixturFab"))
-case("an at sign in the Commentary", "@ sign")(sub("A simple fixture", "Thanks @Someone. A simple fixture"))
+case("the Credit has no thanks", "Credit must read")(sub("with thanks to the FixturFab Team for the spark", "by the FixturFab Team"))
+case("the Credit has no quoted title", "Credit must read")(sub('"Test Fixture: Build vs. Buy Decision Guide"', "the guide"))
+case("the Credit date is not a full month", "Credit must read")(sub("(updated February 2026)", "(updated Feb 2026)"))
+case("a sentence follows the Credit", "Credit must read")(
+    sub("for the spark.", "for the spark. The figures are their own."))
+case("a tag follows the Credit", "@ sign")(sub("for the spark.", "for the spark. @FixturFab"))
+case("an at sign in the lesson", "@ sign")(sub("A simple fixture", "Thanks @Someone. A simple fixture"))
 case("an at sign in the Call to Action", "@ sign", extra={"cta": CTA + " Email @me."})(
     lambda d: body(d, BODY + " Email @me."))
 case("the notes still hold Credit tags", "Credit tags")(
     lambda d: notes(d, NOTES + " Credit tags: FixturFab, none, unconfirmed"))
-
-# ---- Voice: a standalone digest
-case("the source is named in the Commentary", "named outside Curated From and the Credit", level="warn")(
-    sub("A simple fixture takes", "FixturFab says a simple fixture takes"))
-case("the author is named in the Commentary", "named outside the Credit", level="warn")(
-    lambda d: body(d, BODY.replace("the FixturFab Team", "Jane Doe").replace("A simple fixture takes", "Jane Doe says a simple fixture takes")))
-case("a review phrase in the Commentary", "review voice", level="warn")(
-    sub("A simple fixture takes", "The author says a simple fixture takes"))
-case("a review phrase in a Key Point", "review voice", level="warn")(
-    sub("→ Price the hours, not the parts.", "→ The article argues that hours matter more than parts."))
-case("four Commentary paragraphs", "Commentary holds 4", level="warn")(
-    sub("Building still makes sense", "One more paragraph holds one more idea.\n\nBuilding still makes sense"))
+case("no first person voice", "no first person", level="warn")(
+    lambda d: body(d, BODY.replace("I read a guide", "Read a guide").replace("I would count", "Count")))
 
 # ---- Links
 case("a web address in the Commentary", "link or a web address")(sub("A simple fixture", "See https://example.org. A simple fixture"))
@@ -217,8 +199,8 @@ case("no Call to Action text was given", "no Call to Action text", extra={"cta":
 
 # ---- Warnings
 case("a body under 250 characters", "under 250 characters", level="warn", extra={"cta": "Call us."})(
-    lambda d: body(d, "\n\n".join(["Short hook.", "An article from A, summarized here.", "Short.", "Key points:", "→ a", "→ b", "→ c",
-                                   'Credit: A, with thanks to B for "C" (updated May 2026).', "Call us."])))
+    lambda d: body(d, "\n\n".join(["Short hook.", "I saw it.", "Short.", "Do this.", "→ a", "→ b", "→ c",
+                                   'Credit: A, "C" (updated May 2026), with thanks to B for the spark.', "Call us."])))
 case("a hook over 180 characters", "first line is", level="warn")(
     sub("Teams often budget", "Teams often and again and again and again and again and again and again and again and again and again and again and again budget"))
 case("a sentence of 40 words", "40 words or more", level="warn")(
@@ -226,14 +208,11 @@ case("a sentence of 40 words", "40 words or more", level="warn")(
 
 # ---- Batch warnings
 case("two posts share a run of words", "share a run of 8", level="warn")(
-    lambda d: batch_doc(post2=dict(POST2, commentary=[
-        "The audit team logged each open item on a shared tracker. By the third week the tracker held more repeats than new findings.",
-        "A simple fixture takes 40 to 80 hours to build, plus two or three rounds of debugging.",
-        POST2["commentary"][2]])))
+    lambda d: batch_doc(post2=dict(POST2, close="A simple fixture takes 40 to 80 hours to build, every time.")))
 case("two posts open alike", "open with the same four words", level="warn")(
-    lambda d: batch_doc(post2=dict(POST2, hook="Teams often budget $500 for parts and forget the audit hours.")))
+    lambda d: batch_doc(post2=dict(POST2, story=["Teams often budget $500 for parts and forget the audit hours."] + POST2["story"][1:])))
 case("two posts close alike", "close with the same four words", level="warn")(
-    lambda d: batch_doc(post2=dict(POST2, key_points=POST2["key_points"][:2] + [SPEC["post"]["key_points"][-1]])))
+    lambda d: batch_doc(post2=dict(POST2, close=SPEC["post"]["close"])))
 
 
 def clean(name, fn, **extra):
@@ -242,8 +221,6 @@ def clean(name, fn, **extra):
 
 CLEAN = [
     clean("a batch of two with one source and one Call to Action passes with nothing", lambda d: batch_doc()),
-    clean("an author named in the Credit only passes with nothing",
-          lambda d: body(d, BODY.replace("the FixturFab Team", "Jane Doe"))),
     clean("a title not on the property passes", lambda d: d, existing_titles=["Some other title entirely"]),
 ]
 

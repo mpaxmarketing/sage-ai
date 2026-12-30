@@ -5,7 +5,8 @@ Usage:
   python3 -I validate_import.py FILE --cta-file CTA.txt [options]
 
 The file holds one post, or a batch of up to 60 posts, each made from one Knowledge Base article. Each
-body has six elements in this order: Hook, Curated From, Commentary, Key Points, Credit, Call to Action.
+body is a first person notebook entry in this order: story, lesson, a lead line, 3 to 6 steps, an optional
+close, Credit, Call to Action.
 The Call to Action must equal the text in CTA.txt, which holds the Call to Action text from the Content
 Profile. No body holds an @ sign. The Credit carries no tag.
 
@@ -316,14 +317,9 @@ def check_notes(rep, ref, notes, args):
 
 
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
-CREDIT_END_RE = re.compile(r"\(updated (?:%s) \d{4}\)\.$" % MONTHS)
-CREDIT_PARTS_RE = re.compile(r'^Credit: (?P<source>.+?), with thanks to (?P<authors>.+?) for ["“]')
+CREDIT_RE = re.compile(r'^Credit: .+?, ["\u201c].+["\u201d] \(updated (?:%s) \d{4}\), with thanks to .+ for the spark\.$' % MONTHS)
 LINK_RE = re.compile(r"https?://|www\.|\b[a-z0-9-]+\.(?:com|org|net|io|co|ai|edu|gov)\b", re.I)
-LEAD_RE = re.compile(r"^(An?|The)\s+(?:[A-Za-z-]+\s+){1,3}from\s+.+, summarized here\.$")
-REVIEW_RE = re.compile(
-    r"\b(?:the|this) (?:authors?|article|writers?|piece|guide|essay|post|source|report|study) "
-    r"(?:says|argues|writes|notes|claims|explains|finds|found|states|suggests|recommends|shows|points out|warns|believes|makes the case)\b"
-    r"|\baccording to the (?:authors?|article|source)\b", re.I)
+FIRST_PERSON_RE = re.compile(r"(?<![A-Za-z])(I|I'm|I've|I'd|my|we)(?![A-Za-z])")
 
 
 def norm_text(t):
@@ -344,13 +340,15 @@ def core_blocks(body, cta):
     blocks = split_blocks(text)
     if blocks and blocks[-1].startswith("Credit: "):
         blocks = blocks[:-1]
-    if len(blocks) > 1 and LEAD_RE.match(blocks[1]):
-        blocks = blocks[:1] + blocks[2:]
     return blocks
 
 
+def is_list_block(block):
+    return all(l.strip() and l.strip()[0] in LIST_SYMBOLS for l in block.split("\n"))
+
+
 def check_showcase(rep, ref, body, notes, args):
-    """The six elements, in order, and the rules that belong to a showcase post."""
+    """The notebook shape and the rules that belong to a showcase post."""
     where = "[%s] body" % ref
     if "@" in body:
         rep.fail(where, "the body holds an @ sign. The skill does not tag the source or the author, so no @ appears anywhere in the body.")
@@ -367,66 +365,30 @@ def check_showcase(rep, ref, body, notes, args):
         if rest and not rest.endswith("\n\n"):
             rep.fail(where, "the Call to Action must be its own block with a blank line before it")
     blocks = split_blocks(rest)
-    # Hook, Curated From, Commentary (one or more), Key Points, Credit
-    if len(blocks) < 6:
-        rep.fail(where, "the body must hold Hook, Curated From, Commentary, Key Points, Credit, then the Call to Action. Found %d blocks before the Call to Action." % len(blocks))
+    if not blocks or not blocks[-1].startswith("Credit: "):
+        rep.fail(where, "the Credit block is missing. It starts with 'Credit: ' and sits just before the Call to Action.")
     else:
-        hook, cur = blocks[0], blocks[1]
-        credit = blocks[-1]
-        # Walk back from the Credit over the list blocks to the "Key points:" label.
-        j = len(blocks) - 2
-        lines = []
-        while j >= 2 and all(l.strip() and l.strip()[0] in LIST_SYMBOLS for l in blocks[j].split("\n")):
-            lines = [l for l in blocks[j].split("\n") if l.strip()] + lines
-            j -= 1
-        if j < 2 or blocks[j].strip() != "Key points:":
-            rep.fail(where, "the Key Points are missing. After the Commentary write the label 'Key points:' and then the list lines, each starting with a library character, before the Credit.")
-            commentary = blocks[2:-1]
-        else:
-            commentary = blocks[2:j]
-            if not 3 <= len(lines) <= 6:
-                rep.fail(where, "the Key Points hold %d lines. Write 3 to 6." % len(lines))
-        if "\n" in hook:
-            rep.fail(where, "the Hook must be one line")
-        if not LEAD_RE.match(cur) or "\n" in cur:
-            rep.fail(where, "the second block must be the Curated From line, one short line in the form 'An article from SOURCE, summarized here.' (or 'A guide from', 'An essay from')")
-        if not commentary:
-            rep.fail(where, "the Commentary is missing")
-        elif len(commentary) != 3:
-            rep.warn(where, "the Commentary holds %d paragraphs. Write three short ones: the strongest concrete detail, the idea, then the method or order." % len(commentary))
-        for c in commentary:
-            if all(l.strip() and l.strip()[0] in LIST_SYMBOLS for l in c.split("\n")):
-                rep.fail(where, "a list block sits where the Commentary should be. Key Points come after the Commentary.")
-        if not credit.startswith("Credit: "):
-            rep.fail(where, "the Credit block is missing. It starts with 'Credit: ' and comes after the Key Points.")
-        else:
-            if "with thanks to" not in credit:
-                rep.fail(where, "the Credit must name the authors with 'with thanks to'")
-            if '"' not in credit and "“" not in credit:
-                rep.fail(where, "the Credit must name the article title in quotation marks")
-            if "(updated " not in credit:
-                rep.fail(where, "the Credit must give the date of the article as '(updated MONTH YEAR)'")
-            elif not CREDIT_END_RE.search(credit.strip()):
-                rep.fail(where, "the Credit must end with '(updated MONTH YEAR).' It carries no tag and no sentence after it.")
-            # Voice: a standalone digest. The source is named in Curated From and the Credit only,
-            # and the author is named in the Credit only.
-            parts = CREDIT_PARTS_RE.match(credit)
-            voice = [hook] + commentary + ([] if j < 2 else blocks[j:-1])
-            vtext = "\n".join(voice)
-            if parts:
-                source = parts.group("source").strip()
-                if source and re.search(r"(?<!\w)" + re.escape(source) + r"(?!\w)", vtext, re.I):
-                    rep.warn(where, "the source %r is named outside Curated From and the Credit. Name it in those two places only." % source)
-                for name in re.split(r"\s*,\s*(?:and\s+)?|\s+and\s+|\s*&\s*", parts.group("authors")):
-                    name = name.strip()
-                    if len(name.split()) < 2 or name.lower().startswith("the ") or source.lower() in name.lower():
-                        continue
-                    if re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", vtext, re.I):
-                        rep.warn(where, "the author %r is named outside the Credit. Name the author once, in the Credit." % name)
-            m = REVIEW_RE.search(vtext)
-            if m:
-                rep.warn(where, "review voice: %r. State the idea directly. The post is a digest and not a review of the source." % m.group(0))
-    # rules for the whole body, the Call to Action text excluded
+        if not CREDIT_RE.match(blocks[-1].strip()):
+            rep.fail(where, "the Credit must read: Credit: SOURCE, \"TITLE\" (updated MONTH YEAR), with thanks to NAMES for the spark.")
+        blocks = blocks[:-1]
+    listed = [i for i, b in enumerate(blocks) if is_list_block(b)]
+    if not listed:
+        rep.fail(where, "the steps are missing. After a lead line, write 3 to 6 lines that each start with a library character.")
+    else:
+        first, last = listed[0], listed[-1]
+        lines = [l for i in listed for l in blocks[i].split("\n") if l.strip()]
+        if listed != list(range(first, last + 1)):
+            rep.fail(where, "the steps must stay together")
+        if not 3 <= len(lines) <= 6:
+            rep.fail(where, "the steps hold %d lines. Write 3 to 6." % len(lines))
+        if first < 3:
+            rep.fail(where, "before the steps write the story, the lesson, and a lead line")
+        if len(blocks) - last - 1 > 1:
+            rep.warn(where, "more than one closing block after the steps")
+    if any(b.strip() == "Key points:" for b in blocks) or any(b.startswith("An article from ") for b in blocks):
+        rep.fail(where, "the old shape is retired. Drop the Curated From line and the 'Key points:' label.")
+    if not FIRST_PERSON_RE.search("\n".join(blocks)):
+        rep.warn(where, "no first person voice. The post is the Product Owner's own field note.")
     if LINK_RE.search(rest):
         rep.fail(where, "the body holds a link or a web address: %r. A showcase post carries no link of any kind." % LINK_RE.search(rest).group(0))
     if re.search(r"\[[^\]]+\]\([^)]+\)", rest):

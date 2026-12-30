@@ -17,6 +17,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_card  # noqa: E402
+import check_candidate
+import check_writing
 import check_card  # noqa: E402
 import kb_brief  # noqa: E402
 import validate_package as vp  # noqa: E402
@@ -240,7 +242,58 @@ def run_card_cases():
     record("warn: a long headline and subtext warn and do not fail", not rep.failures and {l[1] for l in rep.lines} == {"headline-long", "subtext-long"}, rep.text())
 
 
+def run_v2_cases():
+    good = {"candidate_version": 1, "candidate_id": "KBC_20261227_01", "type": "authority", "title": "T",
+            "source_url": "https://example.com/a", "post_url": "", "author_name": "A B",
+            "approved_date": "2026-12-27"}
+
+    def cand(name, why, change):
+        d = dict(good)
+        d.update(change)
+        out = check_candidate.check(json.dumps(d).encode("utf-8"))
+        ok = not out if why is None else len(out) == 1 and why in out[0]
+        record(name, ok, "; ".join(out))
+
+    cand("pass: authority candidate", None, {})
+    cand("pass: linkedin_post candidate", None, {"type": "linkedin_post", "post_url": "https://www.linkedin.com/posts/x"})
+    cand("fail: post without post_url", "needs post_url", {"type": "linkedin_post"})
+    cand("fail: authority with post_url", "leaves post_url empty", {"post_url": "https://www.linkedin.com/posts/x"})
+    cand("fail: unknown type", "type must be", {"type": "video"})
+    cand("fail: not approved", "missing approved_date", {"approved_date": ""})
+    cand("fail: bad address", "not an http", {"source_url": "example.com"})
+    cand("fail: article text carried", "unknown key", {"body": "text"})
+    cand("pass: a summary is allowed", None, {"summary": "What it says."})
+    waiting = dict(good, approved_date="")
+    record("pass: a proposed candidate needs no approved_date",
+           not check_candidate.check(json.dumps(waiting).encode("utf-8"), True))
+
+    url = "https://www.linkedin.com/in/someone"
+    line = "Commentary by [Some One](%s)." % url
+    body = "## A heading\n\n%s\n\nText." % line
+    record("pass: curator line under the first H2", vp.curator_line(body, url))
+    record("pass: curator line with no blank line after the heading", vp.curator_line("## H\n%s\n\nText." % line, url))
+    record("fail: curator line later in the body", not vp.curator_line("## H\n\nText.\n\n" + line, url))
+    record("fail: no curator line", not vp.curator_line("## H\n\nText.", url))
+    notes = "## H\n\nText.\n\n## Curator's notes\n\n%s\n\nMore." % line
+    record("pass: curator's notes as the last section", vp.curator_notes_line(notes, url))
+    record("fail: curator's notes is not the last section", not vp.curator_notes_line(notes + "\n\n## After\n\nText.", url))
+    record("fail: no curator's notes section", not vp.curator_notes_line("## H\n\n" + line, url))
+    name = sorted(SEEDS)[0]
+    d = mut(SEEDS[name], lambda d: d)
+    rep = vp.validate(d, BRIEF, False, url)
+    record("fail: a package with no curator line, when one is asked for", [f for f in rep.text().splitlines() if "curator-line" in f] != [], rep.text())
+
+
+def run_writing_cases():
+    record("pass: plain sentences raise no writing warning", not check_writing.check_text("Ask the buyer. Write down what they say."))
+    record("warn: a stock word", bool(check_writing.check_text("This is a crucial step.")))
+    record("warn: not X but Y", bool(check_writing.check_text("It is not just a plan but a promise.")))
+    record("warn: a long sentence", bool(check_writing.check_text("word " * 31)))
+
+
 def main():
+    run_writing_cases()
+    run_v2_cases()
     run_package_cases()
     run_card_cases()
     total = results["ok"] + len(results["bad"])

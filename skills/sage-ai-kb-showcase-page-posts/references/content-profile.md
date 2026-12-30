@@ -17,6 +17,7 @@ The Content Profile is the Product Owner's own document for content skills. It i
 - step. The name of the first step, exactly as Steps shows it. The template calls it Draft.
 - project_number. A string such as 0.3.6, or none. Mark it unconfirmed where Sage_AI chose it and the Product Owner has not confirmed it.
 - generated_by name and file prefix.
+- voice file. The name or link of the voice and personality file.
 - Call to Action text. The exact text of the final block. It matches the Call to Action on the Knowledge Base. It is plain text with no link and no @.
 
 ## Other sections the skill reads
@@ -40,4 +41,5 @@ The Call to Action goes to the validator as a text file, with --cta-file. build_
     project_number: [X.Y.Z or none]
     generated_by name: [short name]
     file prefix: [prefix]
+    voice file: [name or link]
     Call to Action text: [text, plain, no link]

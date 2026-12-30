@@ -7,8 +7,8 @@ SPEC.json holds a "profile" object and either one "post" object or a "posts" lis
 "profile" holds the values read from the Content Profile Showcase section: account_id, property, step,
 project_number, generated_by, file_prefix, cta, and brand (background, accent, text, muted,
 watermark_color, watermark_text, heading_font, body_font, font_import).
-A post holds: title, hook, curated_from, commentary (a list of paragraphs), key_points (a list of lines),
-credit (source, authors, article_title, updated), image_headline, image_subtext, and optionally marker
+A post holds: title, story (a list of paragraphs, the first one opens the post), lesson, steps_lead, steps
+(3 to 6 lines), optionally close, credit (source, article_title, updated, thanks), image_headline, image_subtext, and optionally marker
 (a library character, default an arrow) and headline_emphasis (one word to colour in the headline).
 
 The Credit carries no @ tag and no note. A credit with a "tags" or "note" field is refused.
@@ -39,16 +39,19 @@ def compose_credit(c):
     for k in RETIRED_CREDIT_FIELDS:
         if k in c:
             raise ValueError("credit.%s is retired. The Credit carries no tag and no extra sentence." % k)
-    return "Credit: %s, with thanks to %s for \"%s\" (updated %s)." % (
-        c["source"], c["authors"], c["article_title"], c["updated"])
+    return 'Credit: %s, "%s" (updated %s), with thanks to %s for the spark.' % (
+        c["source"], c["article_title"], c["updated"], c["thanks"])
 
 
 def compose_body(post, cta):
+    """The notebook entry: story, lesson, a lead line, the steps, an optional close, Credit, Call to Action."""
     marker = post.get("marker", "→")
-    blocks = [post["hook"], post["curated_from"]]
-    blocks.extend(post["commentary"])
-    blocks.append("Key points:")
-    blocks.extend("%s %s" % (marker, k) for k in post["key_points"])
+    blocks = list(post["story"])
+    blocks.append(post["lesson"])
+    blocks.append(post["steps_lead"])
+    blocks.extend("%s %s" % (marker, k) for k in post["steps"])
+    if post.get("close"):
+        blocks.append(post["close"])
     blocks.append(compose_credit(post["credit"]))
     blocks.append(cta.replace("\r\n", "\n").strip())
     return "\n\n".join(blocks)
