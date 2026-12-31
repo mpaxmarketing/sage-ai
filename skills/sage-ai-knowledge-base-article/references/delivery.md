@@ -11,4 +11,14 @@ These steps belong to the Product Owner. Give them in the reply, in this order. 
 7. After review, move the article to Queue. The hourly drip publishes it, or Publish now sends it at once.
 8. For a LinkedIn post candidate, post the comment by hand, if not already posted. After the showcase post is live, post the follow-up reply with its link.
 
+## The first card capture
+
+Step 5 is new to most people. Offer to walk them through it one step at a time, on the first article and whenever they ask. After signing in and opening the Open card link:
+
+1. Open DevTools: F12 or Ctrl+Shift+I on Windows, Cmd+Option+I on a Mac.
+2. Turn on the device toolbar: Ctrl+Shift+M, or Cmd+Shift+M on a Mac.
+3. Choose Responsive, type 1200 and 630 as the size, and set the device pixel ratio to 1. Where the ratio is not shown, add it from the three dot menu of the device toolbar.
+4. Open the command menu: Ctrl+Shift+P, or Cmd+Shift+P on a Mac. Type screenshot and choose Capture screenshot.
+5. Check the downloaded file, as step 5 above says.
+
 If the card code box refuses a save with a bare Not Acceptable page and the typed text is lost, the host has refused something in the card. Tell the Product Owner, give the card's font import line, and ask them to take it to the PS3 project. Do not rewrite the line.

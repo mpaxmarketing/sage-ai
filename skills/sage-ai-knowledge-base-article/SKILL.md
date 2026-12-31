@@ -6,7 +6,7 @@ license: MIT
 
 # Sage_AI Knowledge Base Article
 
-Skill version 2.3, 2026-12-30.
+Skill version 2.4, 2026-12-31.
 
 This skill runs a mission that writes Knowledge Base articles for a library on ProductSage, one candidate at a time. It turns each KB Article Candidate, or a link or topic, into one article. It reads the whole source, discusses it with the Product Owner, and writes the article in their voice. It writes two kinds of piece, a collaboration and a digest, described in references/interview.md. For each article it delivers two files. One is the article package, a strict JSON document that ProductSage imports through Create Article. The other is the card, a standalone HTML file. The skill serves Growth Factor X.3.6 Content Foundation.
 
@@ -35,7 +35,7 @@ Run each script as `python3 -I scripts/NAME.py`, with `--help` for its options.
 
 ### 1. Open the mission
 
-The first words of the mission name the version: "This is version 2.3 of the Sage_AI Knowledge Base Article skill." Take the number from the top of this file.
+The first words of the mission name the version: "This is version 2.4 of the Sage_AI Knowledge Base Article skill." Take the number from the top of this file.
 
 Then compare it with the version listed for this skill in manifest.json in the Sage_AI clone, or in the system context where it names one. Where the listed version is higher, say so, and walk the Product Owner through the update before going on: download the newer ZIP from the repository, then reinstall it under Plugins, Skills, Add, Upload, and start a new chat. Go on with the installed version only if they ask. Where no listed version can be read, say that the version could not be compared. Where the installed version is higher, say nothing more.
 
@@ -93,7 +93,7 @@ Read references/pitch.md and the voice and personality file. Review the candidat
 
 ### 6. Discuss, and settle
 
-Discuss as references/interview.md says. Then settle, as references/pitch.md says, in this order: the angle; the kind of piece, the hub, and the keyword; the hook; the image. Ask about the hub for its notes where they are missing or in doubt.
+Discuss as references/interview.md says. Then settle, as references/pitch.md says, in this order: the angle; the kind of piece, the hub, and the keyword; the hook; the image. Where no hub fits, propose a new one, as references/pitch.md says. Ask about the hub for its notes where they are missing or in doubt.
 
 Where the Product Owner passes on a candidate, move it to Rejected with the reason, as references/candidate.md says, and take the next one.
 
