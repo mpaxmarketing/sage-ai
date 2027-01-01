@@ -77,7 +77,7 @@ Work in this order. The order carries dependencies.
 1. Parent. Settle the call to action and the lead statuses.
 2. Social Networks.
 3. The other children the product needs, in the order that serves Current Focus: Website, LDS, SS, CRM.
-4. Return to the parent. List each child directly after the header, one linked full name to a line, and record its status.
+4. Return to the parent. List each child directly after the header, one linked full name to a line, and record its status. Remove the lines for children the product does not have.
 
 Do not create a child for something the product does not have or plan. Record that it is not used, with the reason.
 
